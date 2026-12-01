@@ -1,3 +1,4 @@
+import { showChoice } from './choice'
 import { showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 
@@ -8,7 +9,7 @@ const STORAGE_KEY = 'bs-wp-migration'
 // A stale request (e.g. bounced through the login page) must not fire later.
 const MAX_AGE_MS = 30_000
 
-type Pending = { step: 'toggle' } | { step: 'done', message: string }
+type Pending = { step: 'ask' } | { step: 'done', message: string }
 
 function save(pending: Pending): void {
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...pending, at: Date.now() }))
@@ -30,24 +31,36 @@ function isPluginsPage(): boolean {
   return /\/wp-admin\/plugins\.php$/.test(location.pathname)
 }
 
-function toggle(): void {
+// Shows the current state and asks before (de)activating.
+function askToggle(): void {
   const deactivate = document.getElementById(`deactivate-${PLUGIN}`)
   const activate = document.getElementById(`activate-${PLUGIN}`)
   const link = deactivate ?? activate
   if (!link) { showToast(`${PLUGIN_NAME} not installed`, ''); return }
-  save({ step: 'done', message: `${PLUGIN_NAME} ${deactivate ? 'deactivated' : 'activated'}` })
-  link.click()
+  const verb = deactivate ? 'Deactivate' : 'Activate'
+  showChoice(`${PLUGIN_NAME} is ${deactivate ? 'ACTIVE' : 'INACTIVE'}. ${verb}?`, [
+    { key: 'y', label: verb, run: () => {
+      save({ step: 'done', message: `${PLUGIN_NAME} ${deactivate ? 'deactivated' : 'activated'}` })
+      link.click()
+    } },
+    { key: 'n', label: 'Cancel', run: () => {} },
+  ])
 }
 
 export function toggleWpMigration(): void {
-  if (isPluginsPage()) { toggle(); return }
-  save({ step: 'toggle' })
-  location.href = wpAdminUrl(document, location.href, 'plugins.php').href
+  if (isPluginsPage()) { askToggle(); return }
+  showChoice(`Go to plugins page to toggle ${PLUGIN_NAME}?`, [
+    { key: 'y', label: 'Go', run: () => {
+      save({ step: 'ask' })
+      location.href = wpAdminUrl(document, location.href, 'plugins.php').href
+    } },
+    { key: 'n', label: 'Cancel', run: () => {} },
+  ])
 }
 
 export function resumeWpMigration(): void {
   const pending = take()
   if (!pending) return
   if (pending.step === 'done') showToast(pending.message, '')
-  else if (isPluginsPage()) toggle()
+  else if (isPluginsPage()) askToggle()
 }

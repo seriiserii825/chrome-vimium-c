@@ -13,6 +13,7 @@ import "./fontlist.css";
 import "./classnames.css";
 import "./tabswitcher.css";
 import "./timecode.css";
+import "./choice.css";
 import "./historysearch.css";
 import "./findinpage.css";
 import "./projects.css";
