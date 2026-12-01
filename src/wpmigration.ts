@@ -49,13 +49,8 @@ function askToggle(): void {
 
 export function toggleWpMigration(): void {
   if (isPluginsPage()) { askToggle(); return }
-  showChoice(`Go to plugins page to toggle ${PLUGIN_NAME}?`, [
-    { key: 'y', label: 'Go', run: () => {
-      save({ step: 'ask' })
-      location.href = wpAdminUrl(document, location.href, 'plugins.php').href
-    } },
-    { key: 'n', label: 'Cancel', run: () => {} },
-  ])
+  save({ step: 'ask' })
+  location.href = wpAdminUrl(document, location.href, 'plugins.php').href
 }
 
 export function resumeWpMigration(): void {

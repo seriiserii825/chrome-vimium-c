@@ -503,8 +503,7 @@ const actions: Record<Action, () => void> = {
   goDownloads:          () => { chrome.runtime.sendMessage({ type: "navigateTo", url: "chrome://downloads/" }) },
   goWpAdmin: () => { void goWpPostEdit(); },
   goWpUpdatesPlugins: () => {
-    const url = wpAdminUrl(document, window.location.href, "index.php?page=mpsum-update-options&tab=plugins").href;
-    chrome.runtime.sendMessage({ type: "navigateTo", url, left: true });
+    window.location.href = wpAdminUrl(document, window.location.href, "index.php?page=mpsum-update-options&tab=plugins").href;
   },
   goFluentSmtp: () => {
     const url = wpAdminUrl(document, window.location.href, "options-general.php?page=fluent-mail#/connections").href;

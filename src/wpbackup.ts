@@ -1,34 +1,92 @@
 import { showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 
+const PLUGIN = 'all-in-one-wp-migration'
 const PLUGIN_NAME = 'All-in-One WP Migration'
-// Survives the navigation to the export page.
+// Survives the navigations: export page → plugins.php → activation reload → export page.
 const STORAGE_KEY = 'bs-wp-backup'
 // A stale request (e.g. bounced through the login page) must not fire later.
 const MAX_AGE_MS = 30_000
+
+// export: open the export page and start the backup.
+// activate: on plugins.php, activate the plugin, then continue with export.
+// `activated` stops a loop when the export page is still missing after activation.
+type Pending = { step: 'export' | 'activate', activated?: boolean }
+
+function save(pending: Pending): void {
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...pending, at: Date.now() }))
+}
+
+function take(): Pending | null {
+  const raw = sessionStorage.getItem(STORAGE_KEY)
+  if (!raw) return null
+  sessionStorage.removeItem(STORAGE_KEY)
+  try {
+    const data = JSON.parse(raw) as Pending & { at: number }
+    return Date.now() - data.at < MAX_AGE_MS ? data : null
+  } catch {
+    return null
+  }
+}
 
 function isExportPage(): boolean {
   return /\/wp-admin\/admin\.php$/.test(location.pathname)
     && new URLSearchParams(location.search).get('page') === 'ai1wm_export'
 }
 
+function isPluginsPage(): boolean {
+  return /\/wp-admin\/plugins\.php$/.test(location.pathname)
+}
+
+function goTo(page: string, pending: Pending): void {
+  save(pending)
+  location.href = wpAdminUrl(document, location.href, page).href
+}
+
 // "Esporta su" → "File": starts the export to a downloadable file.
-function exportToFile(): void {
+// No export form = plugin inactive (WordPress shows "not allowed" instead) → activate it first.
+function exportToFile(activated: boolean): void {
   const file = document.getElementById('ai1wm-export-file')
-  if (!file) { showToast(`${PLUGIN_NAME} export not found`, ''); return }
+  if (!file) {
+    if (activated) { showToast(`${PLUGIN_NAME} export not found`, ''); return }
+    showToast(`${PLUGIN_NAME} inactive — activating…`, '')
+    goTo('plugins.php', { step: 'activate' })
+    return
+  }
   document.querySelector<HTMLElement>('.ai1wm-button-export .ai1wm-button-main')?.click()
   file.click()
 }
 
+function activate(): void {
+  const activateLink = document.getElementById(`activate-${PLUGIN}`)
+  if (activateLink) {
+    save({ step: 'export', activated: true })
+    activateLink.click()
+    return
+  }
+  if (document.getElementById(`deactivate-${PLUGIN}`)) {
+    goTo('admin.php?page=ai1wm_export', { step: 'export', activated: true })
+    return
+  }
+  showToast(`${PLUGIN_NAME} not installed`, '')
+}
+
 export function makeWpBackup(): void {
-  if (isExportPage()) { exportToFile(); return }
-  sessionStorage.setItem(STORAGE_KEY, String(Date.now()))
-  location.href = wpAdminUrl(document, location.href, 'admin.php?page=ai1wm_export').href
+  if (isExportPage()) { exportToFile(false); return }
+  goTo('admin.php?page=ai1wm_export', { step: 'export' })
 }
 
 export function resumeWpBackup(): void {
-  const at = Number(sessionStorage.getItem(STORAGE_KEY))
-  if (!at) return
-  sessionStorage.removeItem(STORAGE_KEY)
-  if (Date.now() - at < MAX_AGE_MS && isExportPage()) exportToFile()
+  const pending = take()
+  if (!pending) return
+  if (pending.step === 'activate') {
+    if (isPluginsPage()) activate()
+  } else if (isExportPage()) {
+    exportToFile(!!pending.activated)
+  } else if (pending.activated && isPluginsPage()) {
+    // After activation WordPress reloads plugins.php: go on to export.
+    // Any other page (e.g. bounced to wp-login.php) drops the request — no redirect loop.
+    showToast(`${PLUGIN_NAME} activated`, '')
+    goTo('admin.php?page=ai1wm_export', { step: 'export', activated: true })
+  }
 }
