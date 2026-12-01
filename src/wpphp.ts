@@ -41,6 +41,28 @@ export function parseWpVersion(doc: Document): string | null {
     ?? null
 }
 
+// Copy WP then PHP as two separate clipboard entries (the pause lets clipboard
+// managers record the first one), then show a system notification.
+async function copyBoth(wpVersion: string | null, phpVersion: string | null, status: HTMLElement): Promise<void> {
+  const copied: string[] = []
+  try {
+    if (wpVersion) {
+      await writeText(wpVersion)
+      copied.push(`WordPress ${wpVersion}`)
+    }
+    if (phpVersion) {
+      if (copied.length) await new Promise(resolve => setTimeout(resolve, 600))
+      await writeText(phpVersion)
+      copied.push(`PHP ${phpVersion}`)
+    }
+  } catch { /* report what was copied so far */ }
+  if (status.isConnected) {
+    status.textContent = copied.length ? `Copied ${copied.join(', then ')} · click a version to copy again` : 'Could not copy. Click a version to copy it'
+  }
+  const message = copied.length ? `Copied: ${copied.join(', ')}` : 'Could not copy versions'
+  chrome.runtime.sendMessage({ type: 'notify', message, payload: { title: `WP / PHP · ${location.host}` } }).catch(() => {})
+}
+
 export function isWpPhpVisible(): boolean {
   return dismiss !== null
 }
@@ -162,6 +184,7 @@ export function showWpPhp(): void {
         return item
       }
       result.replaceChildren(row('WordPress', wpVersion), row('PHP', phpVersion), status)
+      void copyBoth(wpVersion, phpVersion, status)
     } catch (error) {
       if (!host.isConnected) return
       result.classList.add('error')

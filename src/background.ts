@@ -20,6 +20,17 @@ chrome.runtime.onMessage.addListener((msg: { type: string; url?: string; urls?: 
     return true;
   }
 
+  // System (OS) notification, e.g. wp after copying WordPress/PHP versions.
+  if (type === "notify" && msg.message) {
+    chrome.notifications.create({
+      type: "basic",
+      iconUrl: chrome.runtime.getURL("icon128.png"),
+      title: (msg.payload?.title as string | undefined) ?? "chrome-vimium-c",
+      message: msg.message,
+    });
+    return;
+  }
+
   if (type === "fullScreenshot" && _sender.tab?.id !== undefined) {
     captureFullPage(_sender.tab.id, _sender.tab.windowId).then(sendResponse);
     return true;

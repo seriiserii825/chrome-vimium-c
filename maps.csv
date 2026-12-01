@@ -53,13 +53,13 @@ gU,goRootUrl,Go to root URL,url
 ge,goExtensions,Go to chrome://extensions,url
 gk,goExtensionShortcuts,Go to extension shortcuts,url
 gd,goDownloads,Go to downloads,url
-wa,goWpAdmin,Open WP admin edit page in new tab (left of current),url
+wap,goWpAdmin,Open WP admin edit page in new tab (left of current),url
+wab,makeWpBackup,WordPress: make All-in-One WP Migration backup (activates plugin if needed),url
+wat,toggleWpMigration,Toggle All-in-One WP Migration plugin,url
 wl,goAdminLogin,Open admin login in new tab (left of current) (/gestione → /login → /wp-admin),url
-wp,showWpPhp,Show WordPress and PHP versions,url
-wtm,toggleWpMigration,Toggle All-in-One WP Migration plugin,url
+wp,showWpPhp,Show WordPress and PHP versions (copies both + notification),url
 wtc,copyWpThemeName,Copy WordPress theme folder name,url
 wnp,uploadWpPlugin,WordPress: upload plugin (form → choose zip),url
-wmb,makeWpBackup,WordPress: make All-in-One WP Migration backup (activates plugin if needed),url
 wfv,goFluentSmtp,Open FluentSMTP connections in new tab (left of current),url
 wfd,deleteFluentSmtp,WordPress: deactivate + delete FluentSMTP plugin,url
 wup,goWpUpdatesPlugins,Open Easy Updates Manager plugins tab,url
