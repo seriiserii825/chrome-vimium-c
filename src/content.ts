@@ -39,6 +39,7 @@ import { physicalKey } from "./keycode";
 import { showToast } from "./toast";
 import { showWpPhp, hideWpPhp, isWpPhpVisible, wpAdminUrl } from "./wpphp";
 import { toggleWpMigration, resumeWpMigration } from "./wpmigration";
+import { deleteFluentSmtp, resumeFluentSmtpDelete } from "./wpfluentdelete";
 import { uploadWpPlugin, resumeWpNewPlugin } from "./wpnewplugin";
 import { makeWpBackup, resumeWpBackup } from "./wpbackup";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
@@ -76,6 +77,7 @@ type Action =
   | "uploadWpPlugin"
   | "makeWpBackup"
   | "goFluentSmtp"
+  | "deleteFluentSmtp"
   | "findInAccess"
   | "yankPageId"
   | "historyBack"
@@ -552,6 +554,7 @@ const actions: Record<Action, () => void> = {
   showSeoInfo: () => { showSeoInfo(); },
   showWpPhp: () => { showWpPhp(); },
   toggleWpMigration: () => { toggleWpMigration(); },
+  deleteFluentSmtp: () => { deleteFluentSmtp(); },
   copyWpThemeName: () => {
     const theme = extractWpThemeName();
     if (!theme) { showToast("WP theme not found", ""); return; }
@@ -1005,6 +1008,7 @@ chrome.storage.local.get("reloadedToast", (res) => {
 });
 
 resumeWpMigration();
+resumeFluentSmtpDelete();
 resumeWpBackup();
 resumeWpNewPlugin();
 resumeAccessSearch();

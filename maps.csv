@@ -61,6 +61,7 @@ wtc,copyWpThemeName,Copy WordPress theme folder name,url
 wnp,uploadWpPlugin,WordPress: upload plugin (form → choose zip),url
 wmb,makeWpBackup,WordPress: make All-in-One WP Migration backup,url
 wfv,goFluentSmtp,Open FluentSMTP connections in new tab (left of current),url
+wfd,deleteFluentSmtp,WordPress: deactivate + delete FluentSMTP plugin,url
 wfa,findInAccess,Find project in access.bludelego.it (paste clipboard),url
 dc,deleteCookiesRefresh,Delete cookies for domain and refresh,url
 tg,goToTab,Switch to tab in current window,tab
