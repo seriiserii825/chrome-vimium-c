@@ -75,6 +75,7 @@ type Action =
   | "copyWpThemeName"
   | "uploadWpPlugin"
   | "makeWpBackup"
+  | "goFluentSmtp"
   | "findInAccess"
   | "yankPageId"
   | "historyBack"
@@ -497,6 +498,10 @@ const actions: Record<Action, () => void> = {
   goExtensionShortcuts: () => { chrome.runtime.sendMessage({ type: "navigateTo", url: "chrome://extensions/shortcuts" }) },
   goDownloads:          () => { chrome.runtime.sendMessage({ type: "navigateTo", url: "chrome://downloads/" }) },
   goWpAdmin: () => { void goWpPostEdit(); },
+  goFluentSmtp: () => {
+    const url = wpAdminUrl(document, window.location.href, "options-general.php?page=fluent-mail#/connections").href;
+    chrome.runtime.sendMessage({ type: "navigateTo", url, left: true });
+  },
   goAdminLogin: () => { void goAdminLogin(); },
   yankPageId: () => {
     const bodyId = extractPostIdFromBodyClass();
