@@ -90,7 +90,7 @@ Stl,showSeoBlankLinks,Show links with target="_blank",seo
 ie,inputEditStart,Focus input and place cursor at start,input
 ii,inputEdit,Focus input and place cursor at end,input
 ic,inputClearEdit,Clear and focus input or textarea,input
-ip,inputPaste,Paste clipboard text into input or textarea,input
+ip,inputPaste,Clear input or textarea and paste clipboard text,input
 zw,zoomFitWindow,Reset zoom (fit to window),zoom
 zf,zoomFull,Zoom to 100%,zoom
 zi,zoomIn,Zoom in,zoom

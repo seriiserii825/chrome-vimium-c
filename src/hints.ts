@@ -785,6 +785,8 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
   } else if (mode === 'pi') {
     const el = entry.el as HTMLInputElement | HTMLTextAreaElement
     el.focus()
+    // Select everything first so the paste replaces the old value (still undoable with Ctrl+Z).
+    el.select()
     // Native execCommand('paste') mirrors a real Ctrl+V and works where the async
     // Clipboard API gets silently blocked (page permissions policy, focus timing).
     if (document.execCommand('paste')) {
