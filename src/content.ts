@@ -45,6 +45,7 @@ import { uploadWpPlugin, resumeWpNewPlugin } from "./wpnewplugin";
 import { makeWpBackup, resumeWpBackup } from "./wpbackup";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
 import { blockWpLoginUpdates, resumeWpBlockUpdates } from "./wpblockupdates";
+import { disableWpUserBar, resumeWpUserBar } from "./wpuserbar";
 import { writeText, readText } from "./clipboard";
 import { DISABLED_SITES_KEY, hostOf, getDisabledSites, toggleSite } from "./sites";
 import { startScroll, stopScroll, scrollToTop, scrollToBottom, saveScrollPos, goScrollPos, clearScrollTarget } from "./scroll";
@@ -83,6 +84,7 @@ type Action =
   | "deleteFluentSmtp"
   | "findInAccess"
   | "blockWpLoginUpdates"
+  | "disableWpUserBar"
   | "yankPageId"
   | "historyBack"
   | "historyForward"
@@ -572,6 +574,7 @@ const actions: Record<Action, () => void> = {
   makeWpBackup: () => { makeWpBackup(); },
   findInAccess: () => { findInAccess(); },
   blockWpLoginUpdates: () => { blockWpLoginUpdates(); },
+  disableWpUserBar: () => { disableWpUserBar(); },
   showSeoHeadings: () => { showSeoHeadings(); },
   showSeoRelLinks: () => { showSeoRelLinks(); },
   showFonts: () => { showFontList(); },
@@ -1021,4 +1024,5 @@ resumeWpBackup();
 resumeWpNewPlugin();
 resumeAccessSearch();
 resumeWpBlockUpdates();
+resumeWpUserBar();
 startTimecodeWatcher();
