@@ -44,7 +44,7 @@ import { deleteFluentSmtp, resumeFluentSmtpDelete } from "./wpfluentdelete";
 import { uploadWpPlugin, resumeWpNewPlugin } from "./wpnewplugin";
 import { makeWpBackup, resumeWpBackup } from "./wpbackup";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
-import { blockWpLoginUpdates, resumeWpBlockUpdates } from "./wpblockupdates";
+import { blockWpLoginUpdates, enableWpLoginUpdates, resumeWpBlockUpdates } from "./wpblockupdates";
 import { updateWpPlugins, resumeWpUpdatePlugins } from "./wpupdateplugins";
 import { validateWpForms, resumeWpValidateForms } from "./wpvalidateforms";
 import { disableWpUserBar, resumeWpUserBar } from "./wpuserbar";
@@ -86,6 +86,7 @@ type Action =
   | "deleteFluentSmtp"
   | "findInAccess"
   | "blockWpLoginUpdates"
+  | "enableWpLoginUpdates"
   | "updateWpPlugins"
   | "validateWpForms"
   | "disableWpUserBar"
@@ -582,6 +583,7 @@ const actions: Record<Action, () => void> = {
   makeWpBackup: () => { makeWpBackup(); },
   findInAccess: () => { findInAccess(); },
   blockWpLoginUpdates: () => { blockWpLoginUpdates(); },
+  enableWpLoginUpdates: () => { enableWpLoginUpdates(); },
   updateWpPlugins: () => { updateWpPlugins(); },
   validateWpForms: () => { validateWpForms(); },
   disableWpUserBar: () => { disableWpUserBar(); },
