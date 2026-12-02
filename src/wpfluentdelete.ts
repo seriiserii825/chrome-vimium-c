@@ -1,3 +1,4 @@
+import { showChoice } from './choice'
 import { showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 
@@ -38,10 +39,18 @@ function step(): void {
   del.click()
 }
 
-export function deleteFluentSmtp(): void {
+function start(): void {
   if (isPluginsPage()) { step(); return }
   save()
   location.href = wpAdminUrl(document, location.href, 'plugins.php').href
+}
+
+// Asked once up front; the deactivate → reload → delete chain then runs without asking again.
+export function deleteFluentSmtp(): void {
+  showChoice(`Deactivate + delete ${PLUGIN_NAME} on ${location.hostname}?`, [
+    { key: 'y', label: 'Delete', run: start },
+    { key: 'n', label: 'Cancel', run: () => {} },
+  ])
 }
 
 export function resumeFluentSmtpDelete(): void {
