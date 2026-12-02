@@ -111,7 +111,7 @@ export function generateLabels(n: number): string[] {
   return labels
 }
 
-export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs'
+export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs'
 
 export interface HintEntry {
   el: HTMLElement
@@ -460,6 +460,7 @@ export function beginHints(mode: HintMode, count = 1): HintSession | null {
     : mode === 'bs' ? getBlocks()
     : (mode === 'ctc' || mode === 'ctmc') ? getTableColumns()
     : mode === 'ymf' ? getCheckboxesAndRadios()
+    : mode === 'mc' ? getClickable()
     : mode === 'c' ? getFormControls()
     : (mode === 'f' || mode === 'F') ? getLinksAndButtons()
     : getClickable()
@@ -545,7 +546,7 @@ export function typeHint(session: HintSession, key: string): 'continue' | 'done'
   }
 
   // Enter завершает multi-follow и кликает все накопленные элементы
-  if (key === 'Enter' && session.mode === 'ymf') {
+  if (key === 'Enter' && (session.mode === 'ymf' || session.mode === 'mc')) {
     const entries = session.collectedEntries
     if (entries && entries.length > 0) {
       for (const entry of entries) {
@@ -635,7 +636,7 @@ export function typeHint(session: HintSession, key: string): 'continue' | 'done'
       for (const entry of session.entries) entry.node.classList.remove('dim')
       return 'continue'
     }
-    if (session.mode === 'ymf') {
+    if (session.mode === 'ymf' || session.mode === 'mc') {
       session.collectedEntries = session.collectedEntries ?? []
       session.collectedEntries.push(match)
       match.node.classList.add('selected')

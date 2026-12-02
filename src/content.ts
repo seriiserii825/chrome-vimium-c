@@ -118,6 +118,7 @@ type Action =
   | "yankRangeLinkUrl"
   | "openMultiLinks"
   | "followMultiClick"
+  | "followMultiClickAny"
   | "hoverElement"
   | "showHelp"
   | "editUrlCurrentTab"
@@ -414,6 +415,9 @@ const actions: Record<Action, () => void> = {
   },
   openMultiLinks: () => {
     session = beginHints("om");
+  },
+  followMultiClickAny: () => {
+    session = beginHints("mc");
   },
   followMultiClick: () => {
     session = beginHints("ymf");

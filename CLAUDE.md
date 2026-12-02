@@ -46,7 +46,8 @@ Hint modes (hotkeys are from `maps.csv` — check there for the authoritative li
 - `F` — follow link in new tab
 - `c` — toggle checkbox / radio / select
 - `oml` — open multiple links in background tabs (Enter to finish)
-- `C` — multi-click: click multiple elements then Enter
+- `C` — multi-toggle: toggle multiple checkboxes / radios then Enter
+- `P` — multi-click: click multiple clickable elements (buttons, links…) then Enter
 - `yv` — copy element `innerText` to clipboard
 - `yl` — copy link `href` to clipboard
 - `yi` — copy input/textarea value (or placeholder if empty)

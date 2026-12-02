@@ -15,7 +15,8 @@ f,followLink,Follow link or button (prefix count e.g. 3f to click N times),click
 F,followLinkNewTab,Follow link in new tab,click
 oml,openMultiLinks,Open multiple links,click
 c,followFormControl,Toggle checkbox / radio / select,click
-C,followMultiClick,Click multiple elements then Enter,click
+C,followMultiClick,Toggle multiple checkboxes / radios then Enter,click
+P,followMultiClickAny,Click multiple elements (buttons/links) then Enter,click
 A-h,hoverElement,Hover over element,click
 yv,yankText,Copy text of element,copy
 yl,yankLinkUrl,Copy link URL,copy
