@@ -46,6 +46,7 @@ import { makeWpBackup, resumeWpBackup } from "./wpbackup";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
 import { blockWpLoginUpdates, resumeWpBlockUpdates } from "./wpblockupdates";
 import { updateWpPlugins, resumeWpUpdatePlugins } from "./wpupdateplugins";
+import { validateWpForms, resumeWpValidateForms } from "./wpvalidateforms";
 import { disableWpUserBar, resumeWpUserBar } from "./wpuserbar";
 import { writeText, readText } from "./clipboard";
 import { DISABLED_SITES_KEY, hostOf, getDisabledSites, toggleSite } from "./sites";
@@ -86,6 +87,7 @@ type Action =
   | "findInAccess"
   | "blockWpLoginUpdates"
   | "updateWpPlugins"
+  | "validateWpForms"
   | "disableWpUserBar"
   | "yankPageId"
   | "historyBack"
@@ -581,6 +583,7 @@ const actions: Record<Action, () => void> = {
   findInAccess: () => { findInAccess(); },
   blockWpLoginUpdates: () => { blockWpLoginUpdates(); },
   updateWpPlugins: () => { updateWpPlugins(); },
+  validateWpForms: () => { validateWpForms(); },
   disableWpUserBar: () => { disableWpUserBar(); },
   showSeoHeadings: () => { showSeoHeadings(); },
   showSeoRelLinks: () => { showSeoRelLinks(); },
@@ -1032,5 +1035,6 @@ resumeWpNewPlugin();
 resumeAccessSearch();
 resumeWpBlockUpdates();
 resumeWpUpdatePlugins();
+resumeWpValidateForms();
 resumeWpUserBar();
 startTimecodeWatcher();

@@ -58,6 +58,7 @@ wap,goWpAdmin,Open WP admin edit page in new tab (left of current),url
 wab,makeWpBackup,WordPress: make All-in-One WP Migration backup (activates plugin if needed),url
 wat,toggleWpMigration,Toggle All-in-One WP Migration plugin,url
 wua,updateWpPlugins,WordPress: update all plugins (Updates page → select all → Update plugins),url
+wvf,validateWpForms,Contact Form 7: validate configuration of all forms (validate page → submit),url
 wad,blockWpLoginUpdates,Easy Updates Manager: block updates for altuofianco-theme-login plugin,url
 wubd,disableWpUserBar,WordPress: disable admin toolbar for current user (profile → uncheck → save),url
 wl,goAdminLogin,Open admin login in new tab (left of current) (/gestione → /login → /wp-admin),url
