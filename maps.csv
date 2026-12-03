@@ -49,9 +49,9 @@ ydl,yankRangeLinkUrl,Copy URLs of a range of links (first + last hint),copy
 yp,yankPageId,Copy WordPress page/post ID,copy
 hci,copyInnerHtml,Copy inner HTML of element,copy
 hco,copyOuterHtml,Copy outer HTML of element,copy
-Sc,copySvg,Copy SVG code to clipboard,copy
-Tc,copyTableColumn,Copy table column,table
-Tmc,copyTableMultiColumn,Copy multiple table columns,table
+ys,copySvg,Copy SVG code to clipboard,copy
+ytc,copyTableColumn,Copy table column,table
+ytmc,copyTableMultiColumn,Copy multiple table columns,table
 ptc,pasteTableColumn,Paste clipboard lines into table column,table
 ie,inputEditStart,Focus input and place cursor at start,input
 ii,inputEdit,Focus input and place cursor at end,input
