@@ -111,7 +111,7 @@ export function generateLabels(n: number): string[] {
   return labels
 }
 
-export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs'
+export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs' | 'yh'
 
 export interface HintEntry {
   el: HTMLElement
@@ -458,6 +458,7 @@ export function beginHints(mode: HintMode, count = 1): HintSession | null {
     : mode === 'h' ? getHoverable()
     : mode === 'sb' ? getScrollableBlocks().filter(isVisible)
     : mode === 'bs' ? getBlocks()
+    : mode === 'yh' ? Array.from(document.querySelectorAll<HTMLElement>('[id]')).filter(el => el.id.trim() !== '' && !el.id.startsWith('bs-') && isVisible(el))
     : (mode === 'ctc' || mode === 'ctmc') ? getTableColumns()
     : mode === 'ymf' ? getCheckboxesAndRadios()
     : mode === 'mc' ? getClickable()
@@ -482,6 +483,12 @@ export function beginHints(mode: HintMode, count = 1): HintSession | null {
     const node = document.createElement('div')
     node.className = 'bs-vimium-hint'
     node.textContent = labels[i]
+    if (mode === 'yh') {
+      const id = document.createElement('span')
+      id.className = 'bs-vimium-hint-id'
+      id.textContent = `#${el.id}`
+      node.appendChild(id)
+    }
     container.appendChild(node)
     return { el, clickTarget, label: labels[i], node }
   })
@@ -748,6 +755,9 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
     const code = new XMLSerializer().serializeToString(svg)
     writeText(code)
     showToast('SVG copied')
+  } else if (mode === 'yh') {
+    writeText(entry.el.id)
+    showToast(`#${entry.el.id}`)
   } else if (mode === 'yl') {
     const url = (entry.el as HTMLAnchorElement).href
     writeText(url)

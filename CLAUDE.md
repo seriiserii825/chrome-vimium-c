@@ -51,6 +51,7 @@ Hint modes (hotkeys are from `maps.csv` — check there for the authoritative li
 - `yv` — copy element `innerText` to clipboard
 - `yl` — copy link `href` to clipboard
 - `yi` — copy input/textarea value (or placeholder if empty)
+- `yh` — hints on every visible element with a non-empty `id` (`bs-*` ids skipped); each hint shows its label plus `#id`, picking one copies the id
 - `ymv` — multi-select copy: accumulate text from multiple elements, Enter to copy all joined by `\n`
 - `Tc` / `Tmc` — copy table column / multiple table columns
 - `A-h` — hover element: activates CSS `:hover` via stylesheet rewriting + dispatches JS mouse events up ancestor chain

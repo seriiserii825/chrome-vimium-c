@@ -115,6 +115,7 @@ type Action =
   | "copyInnerHtml"
   | "copyOuterHtml"
   | "yankLinkUrl"
+  | "yankElementId"
   | "yankInputText"
   | "yankGoogleMapsUrl"
   | "openGoogleMapsUrl"
@@ -396,6 +397,9 @@ const actions: Record<Action, () => void> = {
   },
   yankLinkUrl: () => {
     session = beginHints("yl");
+  },
+  yankElementId: () => {
+    session = beginHints("yh");
   },
   yankInputText: () => {
     session = beginHints("yi");
