@@ -11,6 +11,7 @@ import "./seoheadings.css";
 import "./seorel.css";
 import "./fontlist.css";
 import "./classnames.css";
+import "./linkhrefs.css";
 import "./tabswitcher.css";
 import "./timecode.css";
 import "./choice.css";
@@ -31,6 +32,7 @@ import { showSeoHeadings, hideSeoHeadings, isSeoHeadingsVisible } from "./seohea
 import { showSeoRelLinks, showSeoBlankLinks, hideSeoRelLinks, isSeoRelLinksVisible } from "./seorel";
 import { showFontList, hideFontList, isFontListVisible } from "./fontlist";
 import { showClassNames, hideClassNames, isClassNamesVisible } from "./classnames";
+import { showLinkHrefs, hideLinkHrefs, isLinkHrefsVisible } from "./linkhrefs";
 import { showTimecode, hideTimecode, isTimecodeVisible, saveCurrentTimecode, goToTime, exportTimecodes, importTimecodes, startTimecodeWatcher } from "./timecode";
 import { showHistorySearch, hideHistorySearch, isHistorySearchVisible, HistoryEntry } from "./historysearch";
 import { showFind, hideFind, isFindVisible } from "./findinpage";
@@ -153,6 +155,7 @@ type Action =
   | "showSeoRelLinks"
   | "showFonts"
   | "showClassNames"
+  | "showLinkHrefs"
   | "fullScreenshot"
   | "showSeoBlankLinks"
   | "inputEdit"
@@ -591,6 +594,7 @@ const actions: Record<Action, () => void> = {
   showSeoRelLinks: () => { showSeoRelLinks(); },
   showFonts: () => { showFontList(); },
   showClassNames: () => { showClassNames(); },
+  showLinkHrefs: () => { showLinkHrefs(); },
   fullScreenshot: () => {
     chrome.runtime.sendMessage({ type: "fullScreenshot" }, (res?: { ok: boolean; file?: string; truncated?: boolean; error?: string }) => {
       if (chrome.runtime.lastError || !res) { showToast("no response", "Screenshot failed: "); return; }
@@ -926,6 +930,7 @@ document.addEventListener(
       if (isSeoRelLinksVisible()) { hideSeoRelLinks(); e.preventDefault(); return; }
       if (isFontListVisible()) { hideFontList(); e.preventDefault(); return; }
       if (isClassNamesVisible()) { hideClassNames(); e.preventDefault(); return; }
+      if (isLinkHrefsVisible()) { hideLinkHrefs(); e.preventDefault(); return; }
       if (isHistorySearchVisible()) { hideHistorySearch(); e.preventDefault(); return; }
       if (isFindVisible()) { hideFind(); e.preventDefault(); return; }
       if (isPromptVisible()) { hidePrompt(); return; }
@@ -949,6 +954,7 @@ document.addEventListener(
     if (isSeoRelLinksVisible() && key === "q") { hideSeoRelLinks(); e.preventDefault(); return; }
     if (isFontListVisible() && key === "q") { hideFontList(); e.preventDefault(); return; }
     if (isClassNamesVisible() && key === "q") { hideClassNames(); e.preventDefault(); return; }
+    if (isLinkHrefsVisible() && key === "q") { hideLinkHrefs(); e.preventDefault(); return; }
     if (isHelpVisible() && key === "q") { hideHelp(); e.preventDefault(); return; }
 
     if (isHelpVisible()) return;

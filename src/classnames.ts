@@ -103,7 +103,7 @@ function makeLine(item: Item): HTMLElement {
 }
 
 // Push badges down until they don't overlap already placed ones (sorted by top, then left).
-function resolveOverlaps(badges: HTMLElement[]): void {
+export function resolveOverlaps(badges: HTMLElement[]): void {
   const placed: { top: number; left: number; right: number; bottom: number }[] = []
   for (const b of badges) {
     let top = parseFloat(b.style.top)

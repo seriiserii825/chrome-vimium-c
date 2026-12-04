@@ -1,0 +1,44 @@
+/* Badges reuse .bs-cls-badge / .bs-cls-line from classnames.css */
+#bs-href-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 2147483645;
+  pointer-events: none;
+}
+
+.bs-href-badge { border-color: #a6e3a1; }
+
+.bs-href-internal { color: #a6e3a1; }
+.bs-href-external { color: #89b4fa; }
+.bs-href-anchor   { color: #f9e2af; }
+.bs-href-other    { color: #cba6f7; }
+
+#bs-href-highlight {
+  position: fixed;
+  display: none;
+  box-sizing: border-box;
+  border: 2px solid #f38ba8;
+  background: rgba(243, 139, 168, 0.12);
+  z-index: 2147483644;
+  pointer-events: none;
+}
+
+#bs-href-tooltip {
+  position: fixed;
+  display: none;
+  max-width: 480px;
+  padding: 6px 8px;
+  font: 11px/1.5 monospace;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: #cdd6f4;
+  background: #1e1e2e;
+  border: 1px solid #585b70;
+  border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  z-index: 2147483646;
+  pointer-events: none;
+}
