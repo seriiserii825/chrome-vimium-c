@@ -50,6 +50,7 @@ import { blockWpLoginUpdates, enableWpLoginUpdates } from "./wpblockupdates";
 import { updateWpPlugins, resumeWpUpdatePlugins } from "./wpupdateplugins";
 import { validateWpForms, resumeWpValidateForms } from "./wpvalidateforms";
 import { disableWpUserBar, resumeWpUserBar } from "./wpuserbar";
+import { installFileManager, resumeFileManagerInstall, deleteFileManager, resumeFileManagerDelete } from "./wpfilemanager";
 import { writeText, readText } from "./clipboard";
 import { DISABLED_SITES_KEY, hostOf, getDisabledSites, toggleSite } from "./sites";
 import { startScroll, stopScroll, scrollToTop, scrollToBottom, saveScrollPos, goScrollPos, clearScrollTarget } from "./scroll";
@@ -92,6 +93,8 @@ type Action =
   | "updateWpPlugins"
   | "validateWpForms"
   | "disableWpUserBar"
+  | "installFileManager"
+  | "deleteFileManager"
   | "yankPageId"
   | "historyBack"
   | "historyForward"
@@ -594,6 +597,8 @@ const actions: Record<Action, () => void> = {
   updateWpPlugins: () => { updateWpPlugins(); },
   validateWpForms: () => { validateWpForms(); },
   disableWpUserBar: () => { disableWpUserBar(); },
+  installFileManager: () => { installFileManager(); },
+  deleteFileManager: () => { deleteFileManager(); },
   showSeoHeadings: () => { showSeoHeadings(); },
   showSeoRelLinks: () => { showSeoRelLinks(); },
   showFonts: () => { showFontList(); },
@@ -1048,4 +1053,6 @@ resumeAccessSearch();
 resumeWpUpdatePlugins();
 resumeWpValidateForms();
 resumeWpUserBar();
+resumeFileManagerInstall();
+resumeFileManagerDelete();
 startTimecodeWatcher();
