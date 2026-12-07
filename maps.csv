@@ -86,7 +86,7 @@ wvf,validateWpForms,Contact Form 7: validate configuration of all forms (validat
 wad,blockWpLoginUpdates,Easy Updates Manager: ticked plugins → Bulk Actions "Plugin updates off" → Apply,wordpress
 wae,enableWpLoginUpdates,Easy Updates Manager: ticked plugins → Bulk Actions "Plugin updates on" → Apply,wordpress
 wup,goWpUpdatesPlugins,Open Easy Updates Manager plugins tab,wordpress
-wubd,disableWpUserBar,WordPress: disable admin toolbar for current user (profile → uncheck → save),wordpress
+wubd,disableWpUserBar,WordPress: disable admin toolbar for current user (profile → uncheck → save → back),wordpress
 wl,goAdminLogin,Open admin login in new tab (left of current) (/gestione → /login → /wp-admin),wordpress
 wp,showWpPhp,Show WordPress and PHP versions (copies both + notification),wordpress
 wtc,copyWpThemeName,Copy WordPress theme folder name,wordpress
