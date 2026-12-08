@@ -49,6 +49,7 @@ import { findInAccess, resumeAccessSearch } from "./accesssearch";
 import { blockWpLoginUpdates, enableWpLoginUpdates } from "./wpblockupdates";
 import { updateWpPlugins, resumeWpUpdatePlugins } from "./wpupdateplugins";
 import { validateWpForms, resumeWpValidateForms } from "./wpvalidateforms";
+import { editWpFormMail, resumeWpFormMail } from "./wpformmail";
 import { disableWpUserBar, resumeWpUserBar } from "./wpuserbar";
 import { installFileManager, resumeFileManagerInstall, deleteFileManager, resumeFileManagerDelete } from "./wpfilemanager";
 import { writeText, readText } from "./clipboard";
@@ -93,6 +94,7 @@ type Action =
   | "enableWpLoginUpdates"
   | "updateWpPlugins"
   | "validateWpForms"
+  | "editWpFormMail"
   | "disableWpUserBar"
   | "installFileManager"
   | "deleteFileManager"
@@ -587,6 +589,7 @@ const actions: Record<Action, () => void> = {
   enableWpLoginUpdates: () => { enableWpLoginUpdates(); },
   updateWpPlugins: () => { updateWpPlugins(); },
   validateWpForms: () => { validateWpForms(); },
+  editWpFormMail: () => { editWpFormMail(); },
   disableWpUserBar: () => { disableWpUserBar(); },
   installFileManager: () => { installFileManager(); },
   deleteFileManager: () => { deleteFileManager(); },
@@ -1043,6 +1046,7 @@ resumeWpNewPlugin();
 resumeAccessSearch();
 resumeWpUpdatePlugins();
 resumeWpValidateForms();
+resumeWpFormMail();
 resumeWpUserBar();
 resumeFileManagerInstall();
 resumeFileManagerDelete();
