@@ -2,6 +2,7 @@
 # Registers the native messaging hosts for Chrome / Chromium / Brave:
 #   com.bs.vimium_projects  — Projects backup  (projects_backup.py)
 #   com.bs.vimium_timecodes — YouTube timecodes (timecodes_backup.py)
+#   com.bs.vimium_plugin_zip — WordPress plugin zips for `wai` (plugin_zip.py)
 # Usage: native/install.sh [projects-dir]   (default: ~/Documents/vimium-tabs)
 # Without an argument an existing projects_backup.local.sh (custom dir) is kept.
 # Timecodes go to ~/Documents/youtube-timecodes (override: VIMIUM_TIMECODES_DIR=<dir> native/install.sh).
@@ -13,7 +14,8 @@ EXTENSION_ID="ecpabanjdgnmfemepdgoimbhlbdmmhnh"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECTS_SCRIPT="$SCRIPT_DIR/projects_backup.py"
 TIMECODES_SCRIPT="$SCRIPT_DIR/timecodes_backup.py"
-chmod +x "$PROJECTS_SCRIPT" "$TIMECODES_SCRIPT"
+PLUGIN_ZIP_SCRIPT="$SCRIPT_DIR/plugin_zip.py"
+chmod +x "$PROJECTS_SCRIPT" "$TIMECODES_SCRIPT" "$PLUGIN_ZIP_SCRIPT"
 
 # Chrome passes no custom args/env to hosts, so a non-default dir goes into a wrapper.
 PROJECTS_PATH="$PROJECTS_SCRIPT"
@@ -56,6 +58,7 @@ for dir in \
   mkdir -p "$dir"
   write_manifest "$dir" com.bs.vimium_projects "chrome-vimium-c Projects backup to git" "$PROJECTS_PATH"
   write_manifest "$dir" com.bs.vimium_timecodes "chrome-vimium-c YouTube timecodes backup to git" "$TIMECODES_PATH"
+  write_manifest "$dir" com.bs.vimium_plugin_zip "chrome-vimium-c WordPress plugin zip reader" "$PLUGIN_ZIP_SCRIPT"
   installed=1
 done
 
@@ -73,4 +76,5 @@ if ! git -C "$PROJECTS_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; the
   echo "WARNING: $PROJECTS_DIR is not a git repo — Ctrl+E backups won't be committed or pushed" >&2
 fi
 echo "timecodes host: $TIMECODES_PATH"
-echo "logs: ~/.cache/vimium-projects-backup.log, ~/.cache/vimium-timecodes-backup.log"
+echo "plugin zip host: $PLUGIN_ZIP_SCRIPT (serves ~/Documents/plugins-wp/*.zip)"
+echo "logs: ~/.cache/vimium-projects-backup.log, ~/.cache/vimium-timecodes-backup.log, ~/.cache/vimium-plugin-zip.log"

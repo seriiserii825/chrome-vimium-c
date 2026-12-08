@@ -97,6 +97,8 @@ Escape calls `unhoverLast()` which reverses both.
 
 **Full-page screenshot** (`screenshot.ts`, imported by background) — `Sp` sends `fullScreenshot`; background scrolls the tab's top frame one viewport at a time via `chrome.scripting`, `captureVisibleTab` each step (≥550 ms apart — Chrome's 2/s limit), hides fixed/sticky elements after the first frame so headers don't repeat, stitches on an `OffscreenCanvas` (capped at 32000 px tall), restores scroll and downloads `<page title>.jpg` to the default Downloads folder. Pages that scroll an inner element instead of the window only get the visible part.
 
+**Install plugin zip** (`wpinstallzip.ts`) — `wai` uploads `~/Documents/plugins-wp/set-atf-email-mu-plugin.zip` (`ZIP_PATH`) on any WP admin page: navigates to `plugin-install.php?tab=upload`, gets the bytes from the native host `native/plugin_zip.py` (`com.bs.vimium_plugin_zip`, background message `pluginZipNative`; serves only `*.zip` inside `~/Documents/plugins-wp`, in 600 KB base64 chunks because of the 1 MB reply cap), puts them into `#pluginzip` via `DataTransfer` and submits. On the `update.php` result page it clicks "Replace current with uploaded" if the plugin exists, then "Activate". Steps survive navigations via `sessionStorage` `bs-wp-install-zip` (120 s max age). `wnp` (`wpnewplugin.ts`) is the manual version (opens the file chooser).
+
 **Per-site on/off** (`sites.ts`) — hostnames listed in `chrome.storage.local` `bs-disabled-sites`. On those hosts content.ts ignores every key (keydown/keyup return early; iframes use the top page's host via `location.ancestorOrigins`). `Alt+\` (`toggleSite`) toggles it — on a disabled site it's the only key content.ts still handles; the toolbar icon's right-click menu does the same ("Disable/Enable Vimium on host"). The icon gets an `OFF` badge on disabled tabs; the page shows a toast when the state changes.
 
 **Cookie confirm** (`cookieconfirm.ts`) — `dc` shows a confirmation dialog before deleting all cookies for the current domain and reloading. Prevents accidental logouts.
@@ -124,7 +126,8 @@ Escape calls `unhoverLast()` which reverses both.
 | `scroll.ts` | Physics scroll |
 | `projects.ts` | Saved tab sets panel (`tp` / `ts`), port of Quick Tabs Project |
 | `popup.ts` + `popup.html` | Toolbar popup hosting the projects panel (`Alt+P`) |
-| `native/` | Native messaging hosts: Projects + YouTube timecodes backup to git + push (`install.sh`) |
+| `native/` | Native messaging hosts: Projects + YouTube timecodes backup to git + push, plugin zip reader for `wai` (`install.sh`) |
+| `wpinstallzip.ts` | Upload + activate a plugin zip from disk (`wai`) |
 | `timecode.ts` | YouTube timecode save/seek/export/import |
 | `videoquality.ts` | Video quality picker + fullscreen + speed |
 | `seoinfo.ts` | SEO meta info panel |

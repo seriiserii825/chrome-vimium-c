@@ -44,6 +44,7 @@ import { showWpPhp, hideWpPhp, isWpPhpVisible, wpAdminUrl } from "./wpphp";
 import { toggleWpMigration, resumeWpMigration } from "./wpmigration";
 import { deleteFluentSmtp, resumeFluentSmtpDelete } from "./wpfluentdelete";
 import { uploadWpPlugin, resumeWpNewPlugin } from "./wpnewplugin";
+import { installWpZipPlugin, resumeWpZipPlugin } from "./wpinstallzip";
 import { makeWpBackup, resumeWpBackup } from "./wpbackup";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
 import { blockWpLoginUpdates, enableWpLoginUpdates } from "./wpblockupdates";
@@ -84,6 +85,7 @@ type Action =
   | "toggleWpMigration"
   | "copyWpThemeName"
   | "uploadWpPlugin"
+  | "installWpZipPlugin"
   | "makeWpBackup"
   | "goFluentSmtp"
   | "goWpUpdatesPlugins"
@@ -582,6 +584,7 @@ const actions: Record<Action, () => void> = {
     showToast(theme);
   },
   uploadWpPlugin: () => { uploadWpPlugin(); },
+  installWpZipPlugin: () => { installWpZipPlugin(); },
   makeWpBackup: () => { makeWpBackup(); },
   findInAccess: () => { void findInAccess(); },
   showCf7FormId: () => { session = beginHints("cf"); if (!session) showToast("No Contact Form 7 forms", ""); },
@@ -1043,6 +1046,7 @@ resumeWpMigration();
 resumeFluentSmtpDelete();
 resumeWpBackup();
 resumeWpNewPlugin();
+resumeWpZipPlugin();
 resumeAccessSearch();
 resumeWpUpdatePlugins();
 resumeWpValidateForms();

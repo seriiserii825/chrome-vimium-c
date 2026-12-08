@@ -73,6 +73,15 @@ chrome.runtime.onMessage.addListener((msg: { type: string; url?: string; urls?: 
     return true;
   }
 
+  // WordPress plugin zip from disk for `wai` (native/plugin_zip.py), one chunk per message.
+  if (type === "pluginZipNative" && msg.payload) {
+    chrome.runtime.sendNativeMessage("com.bs.vimium_plugin_zip", msg.payload, (reply) => {
+      if (chrome.runtime.lastError) sendResponse({ ok: false, noHost: true, error: "plugin zip host not installed (native/install.sh)" });
+      else sendResponse(reply);
+    });
+    return true;
+  }
+
   if (type === "getTabs") {
     chrome.tabs.query({ currentWindow: true }, (tabs) => {
       const sorted = tabs.filter(t => t.index !== undefined).sort((a, b) => a.index! - b.index!)
