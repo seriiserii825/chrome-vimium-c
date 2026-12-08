@@ -95,6 +95,7 @@ wfv,goFluentSmtp,Open FluentSMTP connections in new tab (left of current),wordpr
 wfd,deleteFluentSmtp,WordPress: deactivate + delete FluentSMTP plugin,wordpress
 wfmi,installFileManager,WordPress: install + activate WP File Manager then open its page,wordpress
 wfmd,deleteFileManager,WordPress: deactivate + delete WP File Manager plugin,wordpress
+wcfi,showCf7FormId,Contact Form 7: hints on forms → show + copy form id,wordpress
 wfa,findInAccess,Find project in access.bludelego.it (domain from clipboard or page),wordpress
 sh,showSeoInfo,Show SEO meta info,seo
 st,showSeoHeadings,Show heading structure (h1/h2/h3),seo

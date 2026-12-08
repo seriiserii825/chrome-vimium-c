@@ -88,6 +88,7 @@ type Action =
   | "goWpUpdatesPlugins"
   | "deleteFluentSmtp"
   | "findInAccess"
+  | "showCf7FormId"
   | "blockWpLoginUpdates"
   | "enableWpLoginUpdates"
   | "updateWpPlugins"
@@ -592,6 +593,7 @@ const actions: Record<Action, () => void> = {
   uploadWpPlugin: () => { uploadWpPlugin(); },
   makeWpBackup: () => { makeWpBackup(); },
   findInAccess: () => { void findInAccess(); },
+  showCf7FormId: () => { session = beginHints("cf"); if (!session) showToast("No Contact Form 7 forms", ""); },
   blockWpLoginUpdates: () => { blockWpLoginUpdates(); },
   enableWpLoginUpdates: () => { enableWpLoginUpdates(); },
   updateWpPlugins: () => { updateWpPlugins(); },

@@ -111,7 +111,7 @@ export function generateLabels(n: number): string[] {
   return labels
 }
 
-export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs' | 'yh'
+export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs' | 'yh' | 'cf'
 
 export interface HintEntry {
   el: HTMLElement
@@ -445,6 +445,20 @@ function layoutHints(rects: DOMRect[], sizes: Array<{ w: number; h: number }>): 
   })
 }
 
+// Contact Form 7: id from the hidden _wpcf7 field, else from the unit tag (wpcf7-f159-p160-o1).
+function cf7FormId(form: HTMLFormElement): string {
+  const field = form.querySelector<HTMLInputElement>('input[name="_wpcf7"]')?.value
+  if (field) return field
+  const tag = form.querySelector<HTMLInputElement>('input[name="_wpcf7_unit_tag"]')?.value
+    ?? form.closest('.wpcf7')?.id ?? form.getAttribute('action') ?? ''
+  return tag.match(/wpcf7-f(\d+)/)?.[1] ?? '?'
+}
+
+function getCf7Forms(): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLFormElement>('form'))
+    .filter(f => (f.classList.contains('wpcf7-form') || f.querySelector('input[name="_wpcf7"]')) && isVisible(f))
+}
+
 export function beginHints(mode: HintMode, count = 1): HintSession | null {
   const rawElements: HTMLElement[] | Clickable[] =
     (mode === 'y' || mode === 'ym' || mode === 'ydv' || mode === 'hci' || mode === 'hco') ? getCopyable()
@@ -459,6 +473,7 @@ export function beginHints(mode: HintMode, count = 1): HintSession | null {
     : mode === 'sb' ? getScrollableBlocks().filter(isVisible)
     : mode === 'bs' ? getBlocks()
     : mode === 'yh' ? Array.from(document.querySelectorAll<HTMLElement>('[id]')).filter(el => el.id.trim() !== '' && !el.id.startsWith('bs-') && isVisible(el))
+    : mode === 'cf' ? getCf7Forms()
     : (mode === 'ctc' || mode === 'ctmc') ? getTableColumns()
     : mode === 'ymf' ? getCheckboxesAndRadios()
     : mode === 'mc' ? getClickable()
@@ -487,6 +502,11 @@ export function beginHints(mode: HintMode, count = 1): HintSession | null {
       const id = document.createElement('span')
       id.className = 'bs-vimium-hint-id'
       id.textContent = `#${el.id}`
+      node.appendChild(id)
+    } else if (mode === 'cf') {
+      const id = document.createElement('span')
+      id.className = 'bs-vimium-hint-id'
+      id.textContent = `CF7 #${cf7FormId(el as HTMLFormElement)}`
       node.appendChild(id)
     }
     container.appendChild(node)
@@ -755,6 +775,10 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
     const code = new XMLSerializer().serializeToString(svg)
     writeText(code)
     showToast('SVG copied')
+  } else if (mode === 'cf') {
+    const id = cf7FormId(entry.el as HTMLFormElement)
+    writeText(id)
+    showToast(`Contact form id ${id} (copied)`, '')
   } else if (mode === 'yh') {
     writeText(entry.el.id)
     showToast(`#${entry.el.id}`)
