@@ -591,7 +591,7 @@ const actions: Record<Action, () => void> = {
   },
   uploadWpPlugin: () => { uploadWpPlugin(); },
   makeWpBackup: () => { makeWpBackup(); },
-  findInAccess: () => { findInAccess(); },
+  findInAccess: () => { void findInAccess(); },
   blockWpLoginUpdates: () => { blockWpLoginUpdates(); },
   enableWpLoginUpdates: () => { enableWpLoginUpdates(); },
   updateWpPlugins: () => { updateWpPlugins(); },
