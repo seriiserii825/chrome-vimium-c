@@ -81,7 +81,7 @@ dc,deleteCookiesRefresh,Delete cookies for domain and refresh,url
 wap,goWpAdmin,Open WP admin edit page in new tab (left of current),wordpress
 wab,makeWpBackup,WordPress: make All-in-One WP Migration backup (activates plugin if needed),wordpress
 wat,toggleWpMigration,Toggle All-in-One WP Migration plugin,wordpress
-wua,updateWpPlugins,WordPress: update all plugins (Updates page → select all → Update plugins) then copy updated plugin names when done (also on the result page),wordpress
+wua,updateWpPlugins,WordPress: copy plugin names to update (Updates page table) then select all → Update plugins,wordpress
 wvf,validateWpForms,Contact Form 7: validate configuration of all forms (validate page → submit),wordpress
 wad,blockWpLoginUpdates,Easy Updates Manager: ticked plugins → Bulk Actions "Plugin updates off" → Apply,wordpress
 wae,enableWpLoginUpdates,Easy Updates Manager: ticked plugins → Bulk Actions "Plugin updates on" → Apply,wordpress
