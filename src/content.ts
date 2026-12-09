@@ -44,7 +44,7 @@ import { showWpPhp, hideWpPhp, isWpPhpVisible, wpAdminUrl } from "./wpphp";
 import { toggleWpMigration, resumeWpMigration } from "./wpmigration";
 import { deleteFluentSmtp, resumeFluentSmtpDelete } from "./wpfluentdelete";
 import { uploadWpPlugin, resumeWpNewPlugin } from "./wpnewplugin";
-import { installWpZipPlugin, resumeWpZipPlugin } from "./wpinstallzip";
+import { installWpZipPlugin, resumeWpZipPlugin, ATF_EMAIL_ZIP, AIOWM_ZIP } from "./wpinstallzip";
 import { makeWpBackup, resumeWpBackup } from "./wpbackup";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
 import { blockWpLoginUpdates, enableWpLoginUpdates } from "./wpblockupdates";
@@ -86,6 +86,7 @@ type Action =
   | "copyWpThemeName"
   | "uploadWpPlugin"
   | "installWpZipPlugin"
+  | "installWpMigrationZip"
   | "makeWpBackup"
   | "goFluentSmtp"
   | "goWpUpdatesPlugins"
@@ -584,7 +585,8 @@ const actions: Record<Action, () => void> = {
     showToast(theme);
   },
   uploadWpPlugin: () => { uploadWpPlugin(); },
-  installWpZipPlugin: () => { installWpZipPlugin(); },
+  installWpZipPlugin: () => { installWpZipPlugin(ATF_EMAIL_ZIP); },
+  installWpMigrationZip: () => { installWpZipPlugin(AIOWM_ZIP); },
   makeWpBackup: () => { makeWpBackup(); },
   findInAccess: () => { void findInAccess(); },
   showCf7FormId: () => { session = beginHints("cf"); if (!session) showToast("No Contact Form 7 forms", ""); },

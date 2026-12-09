@@ -93,6 +93,7 @@ wp,showWpPhp,Show WordPress and PHP versions (copies both + notification),wordpr
 wtc,copyWpThemeName,Copy WordPress theme folder name,wordpress
 wnp,uploadWpPlugin,WordPress: upload plugin (form → choose zip),wordpress
 wai,installWpZipPlugin,WordPress: upload set-atf-email-mu-plugin.zip from disk (native host) → activate,wordpress
+wami,installWpMigrationZip,WordPress: upload all-in-one-wp-migration-7-79.zip from disk (native host) → activate,wordpress
 wfv,goFluentSmtp,Open FluentSMTP connections in new tab (left of current),wordpress
 wfd,deleteFluentSmtp,WordPress: deactivate + delete FluentSMTP plugin,wordpress
 wfmi,installFileManager,WordPress: install + activate WP File Manager then open its page,wordpress
