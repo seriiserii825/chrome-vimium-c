@@ -49,6 +49,7 @@ import { makeWpBackup, resumeWpBackup } from "./wpbackup";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
 import { blockWpLoginUpdates, enableWpLoginUpdates } from "./wpblockupdates";
 import { updateWpPlugins, resumeWpUpdatePlugins } from "./wpupdateplugins";
+import { updateWpCore, updateWpTranslations, resumeWpUpdateCore } from "./wpupdatecore";
 import { validateWpForms, resumeWpValidateForms } from "./wpvalidateforms";
 import { editWpFormMail, resumeWpFormMail } from "./wpformmail";
 import { disableWpUserBar, resumeWpUserBar } from "./wpuserbar";
@@ -96,6 +97,8 @@ type Action =
   | "blockWpLoginUpdates"
   | "enableWpLoginUpdates"
   | "updateWpPlugins"
+  | "updateWpCore"
+  | "updateWpTranslations"
   | "validateWpForms"
   | "editWpFormMail"
   | "disableWpUserBar"
@@ -593,6 +596,8 @@ const actions: Record<Action, () => void> = {
   blockWpLoginUpdates: () => { blockWpLoginUpdates(); },
   enableWpLoginUpdates: () => { enableWpLoginUpdates(); },
   updateWpPlugins: () => { updateWpPlugins(); },
+  updateWpCore: () => { updateWpCore(); },
+  updateWpTranslations: () => { updateWpTranslations(); },
   validateWpForms: () => { validateWpForms(); },
   editWpFormMail: () => { editWpFormMail(); },
   disableWpUserBar: () => { disableWpUserBar(); },
@@ -1051,6 +1056,7 @@ resumeWpNewPlugin();
 resumeWpZipPlugin();
 resumeAccessSearch();
 resumeWpUpdatePlugins();
+resumeWpUpdateCore();
 resumeWpValidateForms();
 resumeWpFormMail();
 resumeWpUserBar();

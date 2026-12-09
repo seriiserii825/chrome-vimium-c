@@ -130,6 +130,7 @@ Escape calls `unhoverLast()` which reverses both.
 | `popup.ts` + `popup.html` | Toolbar popup hosting the projects panel (`Alt+P`) |
 | `native/` | Native messaging hosts: Projects + YouTube timecodes backup to git + push, plugin zip reader for `wai` (`install.sh`) |
 | `wpaiowm.ts` | All-in-One WP Migration constants + `checkAiowmVersion()` (version guard) |
+| `wpupdatecore.ts` | Updates page: core update (`wwu`) / translations update (`wwt`) |
 | `wpinstallzip.ts` | Upload + activate a plugin zip from disk (`wai`) |
 | `timecode.ts` | YouTube timecode save/seek/export/import |
 | `videoquality.ts` | Video quality picker + fullscreen + speed |
