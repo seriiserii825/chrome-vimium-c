@@ -71,7 +71,7 @@ uE,editUrlNewTab,Edit URL and open in new,url
 uc,yankUrl,Copy current URL,url
 up,yankUrlPath,Copy URL path without domain,url
 ud,yankUrlDomain,Copy URL domain,url
-un,yankUrlDomainName,Copy host (https://api.example.it/x → api.example.it),url
+un,yankUrlDomainName,Copy host without www (https://www.example.it/x → example.it),url
 gu,goUpUrl,Go one level up in URL,url
 gU,goRootUrl,Go to root URL,url
 ge,goExtensions,Go to chrome://extensions,url

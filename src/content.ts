@@ -494,7 +494,7 @@ const actions: Record<Action, () => void> = {
     showToast(path);
   },
   yankUrlDomainName: () => {
-    const name = window.location.host;
+    const name = window.location.host.replace(/^www\./, "");
     writeText(name);
     showToast(name);
   },
