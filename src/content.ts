@@ -39,7 +39,7 @@ import { showFind, hideFind, isFindVisible } from "./findinpage";
 import { showProjects, isProjectsVisible } from "./projects";
 import { applyBestQuality } from "./videoquality";
 import { physicalKey } from "./keycode";
-import { showToast } from "./toast";
+import { showProgressToast, showToast } from "./toast";
 import { showWpPhp, hideWpPhp, isWpPhpVisible, wpAdminUrl } from "./wpphp";
 import { toggleWpMigration, resumeWpMigration } from "./wpmigration";
 import { deleteFluentSmtp, resumeFluentSmtpDelete } from "./wpfluentdelete";
@@ -250,17 +250,22 @@ const ADMIN_PATHS: string[] = __ADMIN_PATHS__;
 // /wp-admin → wp-login.php yields the final wp-login.php URL.
 // Slow shared hosts serve the parallel probes almost one by one (6 probes ≈ 6s), so the
 // timeout must be generous; the caller aborts the rest via `signal` once it has an answer.
-async function probeAdminLogin(url: string, signal: AbortSignal): Promise<string | null> {
+// `report` receives a short outcome for the progress toast.
+async function probeAdminLogin(
+  url: string, signal: AbortSignal, report: (status: string) => void,
+): Promise<string | null> {
   try {
     const res = await fetch(url, {
       cache: "no-store", credentials: "omit", signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
     });
-    if (!res.ok) return null;
+    if (!res.ok) { report(`✗ ${res.status}`); return null; }
     const html = await res.text();
-    if (!/name=["']pwd["']/.test(html)) return null;
+    if (!/name=["']pwd["']/.test(html)) { report("✗ no login form"); return null; }
     const final = new URL(res.url);
+    report("✓ login form");
     return final.origin + final.pathname;
-  } catch {
+  } catch (err) {
+    report(err instanceof DOMException && err.name === "TimeoutError" ? "✗ timeout" : "✗ failed");
     return null;
   }
 }
@@ -334,20 +339,40 @@ async function findAdminLoginUrl(): Promise<string> {
   const lang = langPrefix(base);
   const urls = ADMIN_PATHS.flatMap((path) => lang ? [base + path, base + lang + path] : [base + path]);
   const ctrl = new AbortController();
-  const checks = urls.map((url) => probeAdminLogin(url, ctrl.signal));
+  // Live list of the probed paths with their status and the elapsed time
+  const statuses = urls.map(() => "… checking");
+  const started = Date.now();
+  const render = (): string => {
+    const paths = urls.map((url) => new URL(url).pathname);
+    const width = Math.max(...paths.map((path) => path.length));
+    const seconds = Math.floor((Date.now() - started) / 1000);
+    const lines = paths.map((path, i) => `${path.padEnd(width)}  ${statuses[i]}`);
+    return [`Looking for admin login… ${seconds}s`, ...lines].join("\n");
+  };
+  const progress = showProgressToast(render());
+  const timer = setInterval(() => progress.update(render()), 500);
+  const checks = urls.map((url, i) => probeAdminLogin(url, ctrl.signal, (status) => {
+    statuses[i] = status;
+    progress.update(render());
+  }));
   try {
     for (const check of checks) {
       const found = await check;
-      if (found) return found;
+      if (!found) continue;
+      showToast(new URL(found).pathname, "Opening ");
+      return found;
     }
-    return `${base}/wp-login.php`;
+    const fallback = `${base}/wp-login.php`;
+    showToast(new URL(fallback).pathname, "Login form not found, opening ");
+    return fallback;
   } finally {
+    clearInterval(timer);
+    progress.close();
     ctrl.abort(); // lower-priority probes still running are no longer needed
   }
 }
 
 async function goAdminLogin(): Promise<void> {
-  showToast("Looking for admin…", "");
   const url = await findAdminLoginUrl();
   chrome.runtime.sendMessage({ type: "navigateTo", url, left: true });
 }

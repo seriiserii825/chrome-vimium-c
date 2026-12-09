@@ -17,3 +17,17 @@ export function showToast(message: string, prefix = 'Copied: '): void {
     toast.addEventListener("transitionend", () => toast.remove(), { once: true });
   }, 5000);
 }
+
+// Toast that stays until close() (or until another toast replaces it); for long operations.
+export function showProgressToast(text: string): { update: (text: string) => void; close: () => void } {
+  document.getElementById("bs-vimium-toast")?.remove();
+  const toast = document.createElement("div");
+  toast.id = "bs-vimium-toast";
+  toast.textContent = text;
+  document.documentElement.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add("bs-vimium-toast-visible"));
+  return {
+    update: (next) => { toast.textContent = next; },
+    close: () => toast.remove(),
+  };
+}
