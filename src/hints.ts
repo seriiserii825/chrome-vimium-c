@@ -138,6 +138,25 @@ function dispatchMouse(el: HTMLElement, type: string, x: number, y: number, bubb
   el.dispatchEvent(new MouseEvent(type, { bubbles, cancelable: true, view: window, clientX: x, clientY: y }))
 }
 
+// Full pointer/mouse sequence like a real click: some sites only listen to
+// mousedown/pointerdown (e.g. burger menus), which a bare el.click() never fires.
+function simulateClick(el: HTMLElement): void {
+  const r = el.getBoundingClientRect()
+  const init = {
+    bubbles: true, cancelable: true, composed: true, view: window,
+    clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0,
+  }
+  const pointer = { ...init, pointerId: 1, pointerType: 'mouse', isPrimary: true }
+  el.dispatchEvent(new PointerEvent('pointerover', pointer))
+  el.dispatchEvent(new MouseEvent('mouseover', init))
+  el.dispatchEvent(new PointerEvent('pointerdown', { ...pointer, buttons: 1 }))
+  el.dispatchEvent(new MouseEvent('mousedown', { ...init, buttons: 1 }))
+  el.focus()
+  el.dispatchEvent(new PointerEvent('pointerup', pointer))
+  el.dispatchEvent(new MouseEvent('mouseup', init))
+  el.click()
+}
+
 function ancestorPath(el: HTMLElement): HTMLElement[] {
   const path: HTMLElement[] = []
   let node: HTMLElement | null = el
@@ -563,8 +582,7 @@ export function typeHint(session: HintSession, key: string): 'continue' | 'done'
           chrome.runtime.sendMessage({ type: 'openTab', url: anchor.href })
         } else {
           const clickEl = entry.clickTarget ?? entry.el
-          clickEl.focus()
-          clickEl.click()
+          simulateClick(clickEl)
         }
       }
       showToast(`Opened ${entries.length} links`)
@@ -578,8 +596,7 @@ export function typeHint(session: HintSession, key: string): 'continue' | 'done'
     if (entries && entries.length > 0) {
       for (const entry of entries) {
         const clickEl = entry.clickTarget ?? entry.el
-        clickEl.focus()
-        clickEl.click()
+        simulateClick(clickEl)
       }
       showToast(`Clicked ${entries.length} elements`)
     }
@@ -735,8 +752,7 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
   if (mode === 'f') {
     markClickedLink(entry.el)
     const clickEl = entry.clickTarget ?? entry.el
-    clickEl.focus()
-    for (let i = 0; i < count; i++) clickEl.click()
+    for (let i = 0; i < count; i++) simulateClick(clickEl)
     if (count > 1) showToast(`Clicked ${count}×`)
   } else if (mode === 'ctc') {
     const text = getColumnText(entry.el as HTMLTableCellElement)
@@ -851,8 +867,7 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
       window.open(anchor.href, '_blank')
     } else {
       const clickEl = entry.clickTarget ?? entry.el
-      clickEl.focus()
-      clickEl.click()
+      simulateClick(clickEl)
     }
   } else if (mode === 'sb') {
     setScrollTarget(entry.el)
@@ -876,8 +891,7 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
   } else {
     markClickedLink(entry.el)
     const clickEl = entry.clickTarget ?? entry.el
-    clickEl.focus()
-    clickEl.click()
+    simulateClick(clickEl)
   }
 }
 
