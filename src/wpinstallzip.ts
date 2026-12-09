@@ -1,10 +1,11 @@
 import { showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
+import { AIOWM_VERSION, AIOWM_ZIP, checkAiowmVersion } from './wpaiowm'
 
 // `wai` / `wami`: upload a plugin zip from disk (read by the native host native/plugin_zip.py,
 // since a content script can't read local files), then activate it.
 export const ATF_EMAIL_ZIP = '~/Documents/plugins-wp/set-atf-email-mu-plugin.zip'
-export const AIOWM_ZIP = '~/Documents/plugins-wp/all-in-one-wp-migration-7-79.zip'
+export { AIOWM_ZIP }
 
 // Survives: plugin-install.php → (upload) update.php → (replace existing?) → plugins.php.
 const KEY = 'bs-wp-install-zip'
@@ -125,6 +126,9 @@ export function resumeWpZipPlugin(): void {
     activateStep(path)
   } else if (step === 'done' && isPage('plugins.php')) {
     const notice = document.querySelector<HTMLElement>('#message, .notice')
-    showToast(notice?.innerText.trim() || 'Plugin activated', '')
+    const message = notice?.innerText.trim() || 'Plugin activated'
+    // The uploaded zip must have installed exactly the expected version (error toast otherwise).
+    if (path === AIOWM_ZIP) void checkAiowmVersion().then(ok => { if (ok) showToast(`${message} (v${AIOWM_VERSION})`, '') })
+    else showToast(message, '')
   }
 }

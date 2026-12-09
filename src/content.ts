@@ -576,7 +576,7 @@ const actions: Record<Action, () => void> = {
   pasteTableColumn: () => { session = beginHints("ptc"); },
   showSeoInfo: () => { showSeoInfo(); },
   showWpPhp: () => { showWpPhp(); },
-  toggleWpMigration: () => { toggleWpMigration(); },
+  toggleWpMigration: () => { void toggleWpMigration(); },
   deleteFluentSmtp: () => { deleteFluentSmtp(); },
   copyWpThemeName: () => {
     const theme = extractWpThemeName();
@@ -587,7 +587,7 @@ const actions: Record<Action, () => void> = {
   uploadWpPlugin: () => { uploadWpPlugin(); },
   installWpZipPlugin: () => { installWpZipPlugin(ATF_EMAIL_ZIP); },
   installWpMigrationZip: () => { installWpZipPlugin(AIOWM_ZIP); },
-  makeWpBackup: () => { makeWpBackup(); },
+  makeWpBackup: () => { void makeWpBackup(); },
   findInAccess: () => { void findInAccess(); },
   showCf7FormId: () => { session = beginHints("cf"); if (!session) showToast("No Contact Form 7 forms", ""); },
   blockWpLoginUpdates: () => { blockWpLoginUpdates(); },

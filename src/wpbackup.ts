@@ -1,8 +1,6 @@
 import { showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
-
-const PLUGIN = 'all-in-one-wp-migration'
-const PLUGIN_NAME = 'All-in-One WP Migration'
+import { AIOWM_NAME as PLUGIN_NAME, AIOWM_PLUGIN as PLUGIN, checkAiowmVersion } from './wpaiowm'
 // Survives the navigations: export page → plugins.php → activation reload → export page.
 const STORAGE_KEY = 'bs-wp-backup'
 // A stale request (e.g. bounced through the login page) must not fire later.
@@ -71,7 +69,8 @@ function activate(): void {
   showToast(`${PLUGIN_NAME} not installed`, '')
 }
 
-export function makeWpBackup(): void {
+export async function makeWpBackup(): Promise<void> {
+  if (!await checkAiowmVersion()) return
   if (isExportPage()) { exportToFile(false); return }
   goTo('admin.php?page=ai1wm_export', { step: 'export' })
 }

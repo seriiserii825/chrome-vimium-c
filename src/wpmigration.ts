@@ -1,9 +1,7 @@
 import { showChoice } from './choice'
 import { showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
-
-const PLUGIN = 'all-in-one-wp-migration'
-const PLUGIN_NAME = 'All-in-One WP Migration'
+import { AIOWM_NAME as PLUGIN_NAME, AIOWM_PLUGIN as PLUGIN, checkAiowmVersion } from './wpaiowm'
 // Survives the navigation to plugins.php and the reload after (de)activation.
 const STORAGE_KEY = 'bs-wp-migration'
 // A stale request (e.g. bounced through the login page) must not fire later.
@@ -47,7 +45,8 @@ function askToggle(): void {
   ])
 }
 
-export function toggleWpMigration(): void {
+export async function toggleWpMigration(): Promise<void> {
+  if (!await checkAiowmVersion()) return
   if (isPluginsPage()) { askToggle(); return }
   save({ step: 'ask' })
   location.href = wpAdminUrl(document, location.href, 'plugins.php').href
