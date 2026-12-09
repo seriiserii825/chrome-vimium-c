@@ -61,11 +61,18 @@ function replaceRecipient(): void {
   waitFor(
     () => document.querySelector<HTMLButtonElement>('#mail-panel-tab'),
     (tab) => {
-      tab.click()
+      // The field exists in the hidden panel from the start, but CF7 binds its
+      // tab handlers in its own script, which may not have run yet — so a single
+      // early click can be lost. Re-click until the field is actually visible.
       waitFor(
-        () => document.querySelector<HTMLInputElement>('#wpcf7-mail-recipient'),
+        () => {
+          const input = document.querySelector<HTMLInputElement>('#wpcf7-mail-recipient')
+          if (input && input.getClientRects().length) return input
+          tab.click()
+          return null
+        },
         (input) => { void swap(input) },
-        () => showToast('CF7 mail recipient field not found', ''),
+        () => showToast('CF7 Mail tab did not open (recipient field hidden or missing)', ''),
       )
     },
     () => showToast('CF7 Mail tab not found', ''),
