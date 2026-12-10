@@ -92,7 +92,7 @@ wup,goWpUpdatesPlugins,Open Easy Updates Manager plugins tab,wordpress
 wubd,disableWpUserBar,WordPress: disable admin toolbar for current user (profile → uncheck → save → back),wordpress
 wl,goAdminLogin,Open admin login in new tab (left of current) (/gestione → /login → /wp-admin),wordpress
 wg,goAdminLoginProgress,Open admin login in new tab (left of current) + live list of checked paths,wordpress
-wp,showWpPhp,Show WordPress and PHP versions (copies both + notification),wordpress
+wp,showWpPhp,Show WordPress and PHP versions (copies both in one line + notification),wordpress
 wch,showWpCache,WordPress: check Cloudflare / plugin / browser cache + what to purge,wordpress
 wtc,copyWpThemeName,Copy WordPress theme folder name,wordpress
 wnp,uploadWpPlugin,WordPress: upload plugin (form → choose zip),wordpress
@@ -105,6 +105,7 @@ wfmd,deleteFileManager,WordPress: deactivate + delete WP File Manager plugin,wor
 wcfi,showCf7FormId,Contact Form 7: hints on forms → show + copy form id,wordpress
 wfa,findInAccess,Find project in access.bludelego.it (domain from clipboard or page),wordpress
 dgpl,fillDigitalPlugins,Digital: maintenance operation → plugins "Tutti" + plugin names from clipboard → Save and stay,digital
+dgwp,fillDigitalWp,Digital: maintenance operation → WP + PHP versions from clipboard + 3 switches on → Save and stay,digital
 sh,showSeoInfo,Show SEO meta info,seo
 st,showSeoHeadings,Show heading structure (h1/h2/h3),seo
 Srl,showSeoRelLinks,Show links with rel attribute,seo

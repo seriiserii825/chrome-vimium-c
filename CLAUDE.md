@@ -103,7 +103,7 @@ Escape calls `unhoverLast()` which reverses both.
 
 **Cache check** (`wpcache.ts`) — `wch` opens a popup with three sections (Cloudflare, WP plugin / hosting, browser cache), each with a badge, plus the purge steps in order. Requests the current page (home page from wp-admin) and one same-origin asset twice, logged out (`credentials: omit`): first fills the cache, second shows if it was used. Plugins are found by HTML comment / response header (`PLUGINS` table) and, when logged in, by active rows on plugins.php. `r` checks again, Escape / `q` closes.
 
-**Digital plugins** (`digitalplugins.ts`) — `dgpl` on `digital.altuofianco.com/maintenance-operations/<id>/edit`: takes comma-separated plugin names from the clipboard (as copied by `wua`), sets `plugin_updated` to "Tutti", fills `plugin_note` and clicks "Save and stay". Clipboard without commas → y/n confirm (single plugin); anything that is not a list → error toast, page untouched.
+**Digital** (`digital.ts`) — `dgpl` on `digital.altuofianco.com/maintenance-operations/<id>/edit`: takes comma-separated plugin names from the clipboard (as copied by `wua`), sets `plugin_updated` to "Tutti", fills `plugin_note` and clicks "Save and stay". Clipboard without commas → y/n confirm (single plugin); anything that is not a list → error toast, page untouched. `dgwp` does the same for versions: clipboard `wp,php` (as copied by `wp`) → `wordpress_version` / `php_version`, turns on the three tristate switches (clicks until the hidden `*_val` input is `1`; if one fails → error, no save), then "Save and stay".
 
 **Per-site on/off** (`sites.ts`) — hostnames listed in `chrome.storage.local` `bs-disabled-sites`. On those hosts content.ts ignores every key (keydown/keyup return early; iframes use the top page's host via `location.ancestorOrigins`). `Alt+\` (`toggleSite`) toggles it — on a disabled site it's the only key content.ts still handles; the toolbar icon's right-click menu does the same ("Disable/Enable Vimium on host"). The icon gets an `OFF` badge on disabled tabs; the page shows a toast when the state changes.
 
@@ -137,7 +137,7 @@ Escape calls `unhoverLast()` which reverses both.
 | `wpupdatecore.ts` | Updates page: core update (`wwu`) / translations update (`wwt`) |
 | `wpcache.ts` | Cloudflare / plugin / browser cache check popup (`wch`) |
 | `wpinstallzip.ts` | Upload + activate a plugin zip from disk (`wai`) |
-| `digitalplugins.ts` | Maintenance operation plugins form on digital.altuofianco.com (`dgpl`) |
+| `digital.ts` | Maintenance operation form on digital.altuofianco.com (`dgpl`, `dgwp`) |
 | `timecode.ts` | YouTube timecode save/seek/export/import |
 | `videoquality.ts` | Video quality picker + fullscreen + speed |
 | `seoinfo.ts` | SEO meta info panel |

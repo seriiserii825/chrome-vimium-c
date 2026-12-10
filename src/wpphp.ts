@@ -41,25 +41,18 @@ export function parseWpVersion(doc: Document): string | null {
     ?? null
 }
 
-// Copy WP then PHP as two separate clipboard entries (the pause lets clipboard
-// managers record the first one), then show a system notification.
+// Copy "wp,php" as one clipboard entry (pasted by `dgwp`), then show a system notification.
 async function copyBoth(wpVersion: string | null, phpVersion: string | null, status: HTMLElement): Promise<void> {
-  const copied: string[] = []
+  const text = [wpVersion, phpVersion].filter(Boolean).join(',')
+  let copied = false
   try {
-    if (wpVersion) {
-      await writeText(wpVersion)
-      copied.push(`WordPress ${wpVersion}`)
-    }
-    if (phpVersion) {
-      if (copied.length) await new Promise(resolve => setTimeout(resolve, 600))
-      await writeText(phpVersion)
-      copied.push(`PHP ${phpVersion}`)
-    }
-  } catch { /* report what was copied so far */ }
+    await writeText(text)
+    copied = true
+  } catch { /* reported below */ }
   if (status.isConnected) {
-    status.textContent = copied.length ? `Copied ${copied.join(', then ')} · click a version to copy again` : 'Could not copy. Click a version to copy it'
+    status.textContent = copied ? `Copied ${text} · click a version to copy only it` : 'Could not copy. Click a version to copy it'
   }
-  const message = copied.length ? `Copied: ${copied.join(', ')}` : 'Could not copy versions'
+  const message = copied ? `Copied: ${text}` : 'Could not copy versions'
   chrome.runtime.sendMessage({ type: 'notify', message, payload: { title: `WP / PHP · ${location.host}` } }).catch(() => {})
 }
 
