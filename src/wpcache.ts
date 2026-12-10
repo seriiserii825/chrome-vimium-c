@@ -12,7 +12,9 @@ const CF_CACHED = new Set(['HIT', 'STALE', 'UPDATING', 'REVALIDATED'])
 const CF_STORABLE = new Set(['MISS', 'EXPIRED'])
 
 // Page caches that leave a trace in the HTML (usually a comment at the end) or in a header.
-const PLUGINS: { name: string; slugs: string[]; html?: RegExp; header?: string }[] = [
+// `hostHeader`: the plugin only drives the hosting cache that sends this header. The hosting
+// sends it without the plugin too, so it doesn't prove that the plugin is installed.
+const PLUGINS: { name: string; slugs: string[]; html?: RegExp; header?: string; hostHeader?: string }[] = [
   { name: 'WP Rocket', slugs: ['wp-rocket'], html: /<!--[^>]*(?:like a Rocket|optimized by WP Rocket)[^>]*-->/i, header: 'x-rocket-nginx-serving-static' },
   { name: 'LiteSpeed Cache', slugs: ['litespeed-cache'], html: /<!--[^>]*Page (?:generated|cached|supported) by LiteSpeed Cache[^>]*-->/i, header: 'x-litespeed-cache' },
   { name: 'W3 Total Cache', slugs: ['w3-total-cache'], html: /<!--[^>]*(?:optimized by W3 Total Cache|Served from:)[^>]*-->/i },
@@ -25,9 +27,10 @@ const PLUGINS: { name: string; slugs: string[]; html?: RegExp; header?: string }
   { name: 'NitroPack', slugs: ['nitropack'], header: 'x-nitro-cache' },
   { name: 'Super Page Cache', slugs: ['wp-cloudflare-page-cache'], header: 'x-wp-cf-super-cache' },
   { name: 'Speed Optimizer (SiteGround)', slugs: ['sg-cachepress'] },
+  { name: 'Aruba HiSpeed Cache', slugs: ['aruba-hispeed-cache'], hostHeader: 'x-aruba-cache' },
 ]
 
-const HOST_HEADERS = ['x-proxy-cache', 'x-fastcgi-cache', 'x-kinsta-cache', 'x-nginx-cache', 'x-cache-status', 'x-cache', 'x-varnish-cache', 'x-qc-cache']
+const HOST_HEADERS = ['x-proxy-cache', 'x-fastcgi-cache', 'x-kinsta-cache', 'x-nginx-cache', 'x-cache-status', 'x-cache', 'x-varnish-cache', 'x-qc-cache', 'x-aruba-cache']
 
 let dismiss: (() => void) | null = null
 let refresh: (() => void) | null = null
@@ -56,7 +59,9 @@ function targetUrl(): URL {
 }
 
 async function probe(url: string, signal: AbortSignal): Promise<Probe> {
-  const res = await fetch(url, { credentials: 'omit', cache: 'no-store', signal })
+  // Not 'no-store': it sends "Pragma: no-cache", which makes some hosting caches (Aruba)
+  // answer BYPASS. 'no-cache' only asks to revalidate ("Cache-Control: max-age=0").
+  const res = await fetch(url, { credentials: 'omit', cache: 'no-cache', signal })
   return { status: res.status, url: res.url || url, headers: res.headers, body: await res.text() }
 }
 
@@ -137,6 +142,8 @@ function pluginSection(first: Probe, second: Probe, active: string[] | null, cfP
   const title = 'WP plugin / hosting cache'
   const lines: string[] = []
   const names: string[] = []
+  // Hosting caches purged from a plugin: no separate step in the hosting panel.
+  const pluginManaged = new Set<string>()
   let served = false
   for (const plugin of PLUGINS) {
     const header = plugin.header ? second.headers.get(plugin.header) : null
@@ -152,13 +159,19 @@ function pluginSection(first: Probe, second: Probe, active: string[] | null, cfP
   for (const name of active ?? []) {
     if (names.includes(name)) continue
     names.push(name)
+    const hostHeader = PLUGINS.find(p => p.name === name)?.hostHeader
+    if (hostHeader && second.headers.has(hostHeader)) {
+      pluginManaged.add(hostHeader)
+      lines.push(`${name}: active, controls the hosting cache`)
+      continue
+    }
     lines.push(`${name}: active, but no trace in the page (off, or hides its comment)`)
   }
   let host = false
   for (const header of HOST_HEADERS) {
     const value = second.headers.get(header)
     if (value === null) continue
-    host = true
+    if (!pluginManaged.has(header)) host = true
     if (/hit/i.test(value)) served = true
     lines.push(`Hosting: ${header}: ${value}`)
   }
