@@ -59,6 +59,7 @@ import { installFileManager, resumeFileManagerInstall, deleteFileManager, resume
 import { writeText, readText } from "./clipboard";
 import { DISABLED_SITES_KEY, hostOf, getDisabledSites, toggleSite } from "./sites";
 import { startScroll, stopScroll, scrollToTop, scrollToBottom, saveScrollPos, goScrollPos, clearScrollTarget } from "./scroll";
+import { fillFields, fillFieldsProva } from "./fillfields";
 import mappings from "../maps.csv";
 import projectsMappings from "../projects-map.csv";
 
@@ -139,6 +140,10 @@ type Action =
   | "openGoogleMapsUrl"
   | "yankMultiText"
   | "yankMultiInputText"
+  | "copyInputName"
+  | "copyMultiInputName"
+  | "fillFields"
+  | "fillFieldsProva"
   | "yankMultiLinkUrl"
   | "yankRangeText"
   | "yankRangeLinkUrl"
@@ -451,6 +456,14 @@ const actions: Record<Action, () => void> = {
   yankMultiInputText: () => {
     session = beginHints("ymi");
   },
+  copyInputName: () => {
+    session = beginHints("inc");
+  },
+  copyMultiInputName: () => {
+    session = beginHints("inmc");
+  },
+  fillFields,
+  fillFieldsProva,
   yankMultiLinkUrl: () => {
     session = beginHints("yml");
   },

@@ -1,0 +1,69 @@
+nome,John Doe,Mario Rossi,Paolo Bianchi,Marco Verdi,Andrea Neri,Francesco Gialli,Matteo Rossi,Paolo Verdi,Andrea Bianchi
+your-name,John Doe,Mario Rossi,Paolo Bianchi,Marco Verdi,Andrea Neri,Francesco Gialli,Matteo Rossi,Paolo Verdi,Andrea Bianchi
+your-surname, Doe,Rossi,Bianchi,Verdi,Neri,Gialli,Rossi,Verdi,Bianchi
+codice-fiscale,12345678901,12345678902,12345678903,12345678904,12345678905,12345678906,12345678907,12345678908,12345678909
+nato-a,Roma,Milano,Torino,Napoli,Palermo,Bologna,Firenze,Genova,Venezia
+data-di-nascita,01/01/1990,02/02/1990,03/03/1990,04/04/1990,05/05/1990,06/06/1990,07/07/1990,08/08/1990,09/09/1990
+citta,Roma,Milano,Torino,Napoli,Palermo,Bologna,Firenze,Genova,Venezia
+indirizzo,Via Roma 1,Via Milano 2,Via Torino 3,Via Napoli 4,Via Palermo 5,Via Bologna 6,Via Firenze 7,Via Genova 8,Via Venezia 9
+cap,00100,20100,10100,80100,90100,40100,50100,16100,30100
+provincia,RM,MI,TO,NA,PA,BO,FI,GE,VE
+your-cell,3331234567,3331234568,3331234569,3331234560,3331234561,3331234562,3331234563,3331234564,3331234565
+your-phone,0661234567,0221234568,0111234569,0811234560,0911234561,0511234562,0551234563,0101234564,0411234565
+your-email,serii@mail.com,jack@mail.com,nick@gmail.com,tinny@mail.com
+email,serii@mail.com,jack@mail.com,nick@gmail.com,tinny@mail.com
+your-message,Hello,Hi,Good morning,Good evening,Good night
+your-subject,Subject 1,Subject 2,Subject 3,Subject 4,Subject 5
+nome-bambino,John Doe Jr,Mario Rossi Jr,Paolo Bianchi Jr,Marco Verdi Jr,Andrea Neri Jr,Francesco Gialli Jr,Matteo Rossi Jr,Paolo Verdi Jr,Andrea Bianchi Jr
+codice-fiscale-bambino,12345678901,12345678902,12345678903,12345678904,12345678905,12345678906,12345678907,12345678908,12345678909
+bambino-nato-a,Roma,Milano,Torino,Napoli,Palermo,Bologna,Firenze,Genova,Venezia
+data-nascita-bambino,01/01/1990,02/02/1990,03/03/1990,04/04/1990,05/05/1990,06/06/1990,07/07/1990,08/08/1990,09/09/1990
+tel-padre,3331234567,3331234568,3331234569,3331234560,3331234561,3331234562,3331234563,3331234564,3331234565
+tel-madre,3331234567,3331234568,3331234569,3331234560,3331234561,3331234562,3331234563,3331234564,3331234565
+cellulare,3331234567,3331234568,3331234569,3331234560,3331234561,3331234562,3331234563,3331234564,3331234565
+email-padre,some@mail.com,text@mail.com,mam@gmail.com
+menu-273,1,1,1,1,1,1,1,1,1
+sesso,M,F,M,F,M,F,M,F,M
+email-madre,madre@mail.com,padre@mail.com
+tel-nonni,3331234567,3331234568,3331234569,3331234560,3331234561,3331234562,3331234563,3331234564,3331234565
+responsabile,John Doe,Mario Rossi,Paolo Bianchi,Marco Verdi,Andrea Neri,Francesco Gialli,Matteo Rossi,Paolo Verdi,Andrea Bianchi
+provincia-pickleball-footer,RM,MI,TO,NA,PA,BO,FI,GE,VE
+nato-a-pickleball-footer,Roma,Milano,Torino,Napoli,Palermo,Bologna,Firenze,Genova,Venezia
+email-pickleball-footer,some@mail.com,test@mail.com
+codice-fiscale-pickleball-footer,12345678901,12345678902,12345678903,12345678904,12345678905,12345678906,12345678907,12345678908,12345678909
+data-di-nascita-pickleball-footer,01/01/1990,02/02/1990,03/03/1990,04/04/1990,05/05/1990,06/06/1990,07/07/1990,08/08/1990,09/09/1990
+cap-pickleball-footer,00100,20100,10100,80100,90100,40100,50100,16100,30100
+indirizzo-pickleball-footer,Via Roma 1,Via Milano 2,Via Torino 3,Via Napoli 4,Via Palermo 5,Via Bologna 6,Via Firenze 7,Via Genova 8,Via Venezia 9
+citta-pickleball-footer,Roma,Milano,Torino,Napoli,Palermo,Bologna,Firenze,Genova,Venezia
+cellulare-pickleball-footer,3331234567,3331234568,3331234569,3331234560,3331234561,3331234562,3331234563,3331234564,3331234565
+nome-pickleball-footer,John Doe,Mario Rossi,Paolo Bianchi,Marco Verdi,Andrea Neri,Francesco Gialli,Matteo Rossi,Paolo Verdi,Andrea Bianchi
+sesso-pickleball-footer,M,F,M,F,M,F,M,F,M
+allievi,3 aLLIEVI 1h30,2 allievi 3
+pacchetto, 1 pacchetto 1h30, 2 pacchetto 3
+orario, 1 orario 1h30, 2 orario 3
+your-azienda,azienda1,azienda2,azienda3,azienda4,azienda5,azienda6,azienda7,azienda8,azienda9
+date-from,01/01/2020,02/02/2020,03/03/2020,04/04/2020,05/05/2020,06/06/2020,07/07/2020,08/08/2020,09/09/2020
+date-to,01/01/2020,02/02/2020,03/03/2020,04/04/2020,05/05/2020,06/06/2020,07/07/2020,08/08/2020,09/09/2020
+select-571,option1,option2,option3,option4,option5,option6,option7,option8,option9
+select-798,option1,option2,option3,option4,option5,option6,option7,option8,option9
+your-nome,John Doe,Mario Rossi,Paolo Bianchi,Marco Verdi,Andrea Neri,Francesco Gialli,Matteo Rossi,Paolo Verdi,Andrea Bianchi
+your-cognome,Doe,Rossi,Bianchi,Verdi,Neri,Gialli,Rossi,Verdi,Bianchi
+your-provincia,RM,MI,TO,NA,PA,BO,FI,GE,VE
+your-area,Area 1,Area 2,Area 3,Area 4,Area 5,Area 6,Area 7,Area 8,Area 9
+your-company,Company 1,Company 2,Company 3,Company 4,Company 5,Company 6,Company 7,Company 8,Company 9
+your-city,Roma,Milano,Torino,Napoli,Palermo,Bologna,Firenze,Genova,Venezia
+your-activity,Activity 1,Activity 2,Activity 3,Activity 4,Activity 5,Activity 6,Activity 7,Activity 8,Activity 9
+your-presentation,Hello,Hi,Good morning,Good evening,Good night
+property-address,Property address 1,Property address 2,Property address 3,Property address 4,Property address 5,Property address 6,Property address 7,Property address 8,Property address 9
+property-city,Roma,Milano,Torino,Napoli,Palermo,Bologna,Firenze,Genova,Venezia
+property-province,Property province 1,Property province 2,Property province 3,Property province 4,Property province 5,Property province 6,Property province 7,Property province 8,Property province 9
+property-type,Property type 1,Property type 2,Property type 3,Property type 4,Property type 5,Property type 6,Property type 7,Property type 8,Property type 9
+owner-name,John Doe,Mario Rossi,Paolo Bianchi,Marco Verdi,Andrea Neri,Francesco Gialli,Matteo Rossi,Paolo Verdi,Andrea Bianchi
+owner-surname,Doe,Rossi,Bianchi,Verdi,Neri,Gialli,Rossi,Verdi,Bianchi
+owner-phone,3331234561,3331234562,3331234563,3331234564,3331234565,3331234566,3331234567,3331234568,3331234569
+owner-email,test1@mail.com,test2@mail.com,test3@mail.com,test4@mail.com,test5@mail.com
+commercial-experience,Commercial experience 1,Commercial experience 2,Commercial experience 3,Commercial experience 4,Commercial experience 5,Commercial experience 6,Commercial experience 7,Commercial experience 8,Commercial experience 9
+real-estate-experience,Real estate experience 1,Real estate experience 2,Real estate experience 3,Real estate experience 4,Real estate experience 5,Real estate experience 6,Real estate experience 7,Real estate experience 8,Real estate experience 9
+your-cv,Cv 1,Cv 2,Cv 3,Cv 4,Cv 5,Cv 6,Cv 7,Cv 8,Cv 9
+user-type,User type 1,User type 2,User type 3,User type 4,User type 5,User type 6,User type 7,User type 8,User type 9
+page-url,Page url 1,Page url 2,Page url 3,Page url 4,Page url 5,Page url 6,Page url 7,Page url 8,Page url 9

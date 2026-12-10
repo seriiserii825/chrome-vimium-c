@@ -58,6 +58,10 @@ ie,inputEditStart,Focus input and place cursor at start,input
 ii,inputEdit,Focus input and place cursor at end,input
 ic,inputClearEdit,Clear and focus input or textarea,input
 ip,inputPaste,Clear input or textarea and paste clipboard text,input
+inc,copyInputName,Copy input / textarea name,input
+inmc,copyMultiInputName,Copy multiple input / textarea names in one line,input
+pfr,fillFields,Fill page fields with random values from random_fields.csv,input
+pfp,fillFieldsProva,Fill all page fields with "prova" (email / tel get valid values),input
 Io,openImage,Open image,image
 Ic,copyImage,Copy image to clipboard,image
 Id,downloadImage,Download image,image

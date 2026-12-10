@@ -114,7 +114,7 @@ export function generateLabels(n: number): string[] {
   return labels
 }
 
-export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs' | 'yh' | 'cf' | 'sl'
+export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs' | 'yh' | 'cf' | 'sl' | 'inc' | 'inmc'
 
 export interface HintEntry {
   el: HTMLElement
@@ -495,6 +495,9 @@ export function beginHints(mode: HintMode, count = 1): HintSession | null {
     : mode === 'sb' ? getScrollableBlocks().filter(isVisible)
     : mode === 'bs' ? getBlocks()
     : mode === 'yh' ? Array.from(document.querySelectorAll<HTMLElement>('[id]')).filter(el => el.id.trim() !== '' && !el.id.startsWith('bs-') && isVisible(el))
+    : (mode === 'inc' || mode === 'inmc') ? Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        'input[name]:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]), textarea[name]'
+      )).filter(el => el.name.trim() !== '' && isVisible(el))
     : mode === 'cf' ? getCf7Forms()
     : (mode === 'ctc' || mode === 'ctmc') ? getTableColumns()
     : mode === 'ymf' ? getCheckboxesAndRadios()
@@ -525,6 +528,11 @@ export function beginHints(mode: HintMode, count = 1): HintSession | null {
       id.className = 'bs-vimium-hint-id'
       id.textContent = `#${el.id}`
       node.appendChild(id)
+    } else if (mode === 'inc' || mode === 'inmc') {
+      const name = document.createElement('span')
+      name.className = 'bs-vimium-hint-id'
+      name.textContent = (el as HTMLInputElement | HTMLTextAreaElement).name
+      node.appendChild(name)
     } else if (mode === 'cf') {
       const id = document.createElement('span')
       id.className = 'bs-vimium-hint-id'
@@ -570,6 +578,17 @@ export function typeHint(session: HintSession, key: string): 'continue' | 'done'
     if (collected && collected.length > 0) {
       writeText(collected.join('\n'))
       showToast(`Copied ${collected.length} items`)
+    }
+    return 'done'
+  }
+
+  // Enter завершает multi-copy имён полей: все имена в одну строку через пробел
+  if (key === 'Enter' && session.mode === 'inmc') {
+    const collected = session.collected
+    if (collected && collected.length > 0) {
+      const text = collected.join(' ')
+      writeText(text)
+      showToast(text)
     }
     return 'done'
   }
@@ -637,6 +656,16 @@ export function typeHint(session: HintSession, key: string): 'continue' | 'done'
         session.collected.push(text)
         match.node.classList.add('selected')
       }
+      session.typed = ''
+      for (const entry of session.entries) entry.node.classList.remove('dim')
+      return 'continue'
+    }
+    if (session.mode === 'inmc') {
+      const name = (match.el as HTMLInputElement | HTMLTextAreaElement).name
+      session.collected = session.collected ?? []
+      // Radio / checkbox groups share one name
+      if (!session.collected.includes(name)) session.collected.push(name)
+      match.node.classList.add('selected')
       session.typed = ''
       for (const entry of session.entries) entry.node.classList.remove('dim')
       return 'continue'
@@ -801,6 +830,10 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
   } else if (mode === 'yh') {
     writeText(entry.el.id)
     showToast(`#${entry.el.id}`)
+  } else if (mode === 'inc') {
+    const { name } = entry.el as HTMLInputElement | HTMLTextAreaElement
+    writeText(name)
+    showToast(name)
   } else if (mode === 'yl') {
     const url = (entry.el as HTMLAnchorElement).href
     writeText(url)
