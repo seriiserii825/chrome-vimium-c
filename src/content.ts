@@ -48,6 +48,7 @@ import { uploadWpPlugin, resumeWpNewPlugin } from "./wpnewplugin";
 import { installWpZipPlugin, resumeWpZipPlugin, ATF_EMAIL_ZIP, AIOWM_ZIP } from "./wpinstallzip";
 import { makeWpBackup, resumeWpBackup } from "./wpbackup";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
+import { fillDigitalPlugins } from "./digitalplugins";
 import { blockWpLoginUpdates, enableWpLoginUpdates } from "./wpblockupdates";
 import { updateWpPlugins, resumeWpUpdatePlugins } from "./wpupdateplugins";
 import { updateWpCore, updateWpTranslations, resumeWpUpdateCore } from "./wpupdatecore";
@@ -96,6 +97,7 @@ type Action =
   | "goWpUpdatesPlugins"
   | "deleteFluentSmtp"
   | "findInAccess"
+  | "fillDigitalPlugins"
   | "showCf7FormId"
   | "blockWpLoginUpdates"
   | "enableWpLoginUpdates"
@@ -625,6 +627,7 @@ const actions: Record<Action, () => void> = {
   installWpMigrationZip: () => { installWpZipPlugin(AIOWM_ZIP); },
   makeWpBackup: () => { void makeWpBackup(); },
   findInAccess: () => { void findInAccess(); },
+  fillDigitalPlugins: () => { void fillDigitalPlugins(); },
   showCf7FormId: () => { session = beginHints("cf"); if (!session) showToast("No Contact Form 7 forms", ""); },
   blockWpLoginUpdates: () => { blockWpLoginUpdates(); },
   enableWpLoginUpdates: () => { enableWpLoginUpdates(); },
