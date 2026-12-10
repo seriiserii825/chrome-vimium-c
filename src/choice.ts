@@ -2,7 +2,8 @@
 // content.ts never sees these keys.
 export type Choice = { key: string; label: string; run: () => void }
 
-export function showChoice(message: string, options: Choice[]): void {
+// `onCancel`: n, Escape or q.
+export function showChoice(message: string, options: Choice[], onCancel?: () => void): void {
   document.getElementById('bs-choice')?.remove()
   const el = document.createElement('div')
   el.id = 'bs-choice'
@@ -30,12 +31,13 @@ export function showChoice(message: string, options: Choice[]): void {
   function pick(o: Choice): void {
     close()
     o.run()
+    if (o.key === 'n') onCancel?.()
   }
 
   function onKey(e: KeyboardEvent): void {
     e.preventDefault()
     e.stopImmediatePropagation()
-    if (e.key === 'Escape' || e.key === 'q') { close(); return }
+    if (e.key === 'Escape' || e.key === 'q') { close(); onCancel?.(); return }
     const o = options.find(o => o.key === e.key.toLowerCase())
     if (o) pick(o)
   }

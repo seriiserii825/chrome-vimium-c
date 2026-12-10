@@ -69,10 +69,12 @@ function activate(): void {
   showToast(`${PLUGIN_NAME} not installed`, '')
 }
 
-export async function makeWpBackup(): Promise<void> {
-  if (!await checkAiowmVersion()) return
-  if (isExportPage()) { exportToFile(false); return }
+// false = the version check failed, nothing was started.
+export async function makeWpBackup(): Promise<boolean> {
+  if (!await checkAiowmVersion()) return false
+  if (isExportPage()) { exportToFile(false); return true }
   goTo('admin.php?page=ai1wm_export', { step: 'export' })
+  return true
 }
 
 export function resumeWpBackup(): void {

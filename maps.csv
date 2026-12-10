@@ -88,6 +88,7 @@ wat,toggleWpMigration,Toggle All-in-One WP Migration plugin,wordpress
 wua,updateWpPlugins,WordPress: copy plugin names to update (Updates page table) then select all → Update plugins,wordpress
 wwu,updateWpCore,WordPress: Updates page → confirm y/n → "Update to version X" (core update),wordpress
 wwt,updateWpTranslations,WordPress: Updates page → confirm y/n → "Update translations",wordpress
+Us,updateSites,WordPress: update checklist panel (top right) — click a step to run it and mark it green,wordpress
 wfe,editWpFormMail,Contact Form 7: forms list → ask form index → Mail tab → copy recipient + set mine → save,wordpress
 wvf,validateWpForms,Contact Form 7: validate configuration of all forms (validate page → submit),wordpress
 wad,blockWpLoginUpdates,Easy Updates Manager: ticked plugins → Bulk Actions "Plugin updates off" → Apply,wordpress

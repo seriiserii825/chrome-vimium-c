@@ -1,5 +1,6 @@
 import { showChoice } from './choice'
 import { showToast } from './toast'
+import { markUpdateStep } from './updatesites'
 import { wpAdminUrl } from './wpphp'
 import { AIOWM_NAME as PLUGIN_NAME, AIOWM_PLUGIN as PLUGIN, checkAiowmVersion } from './wpaiowm'
 // Survives the navigation to plugins.php and the reload after (de)activation.
@@ -42,14 +43,16 @@ function askToggle(): void {
       link.click()
     } },
     { key: 'n', label: 'Cancel', run: () => {} },
-  ])
+  ], () => { if (deactivate) markUpdateStep('toggleWpMigration', false) })
 }
 
-export async function toggleWpMigration(): Promise<void> {
-  if (!await checkAiowmVersion()) return
-  if (isPluginsPage()) { askToggle(); return }
+// false = the version check failed, nothing was started.
+export async function toggleWpMigration(): Promise<boolean> {
+  if (!await checkAiowmVersion()) return false
+  if (isPluginsPage()) { askToggle(); return true }
   save({ step: 'ask' })
   location.href = wpAdminUrl(document, location.href, 'plugins.php').href
+  return true
 }
 
 export function resumeWpMigration(): void {

@@ -1,5 +1,6 @@
 import { showChoice } from './choice'
 import { showToast } from './toast'
+import { markUpdateStep } from './updatesites'
 import { wpAdminUrl } from './wpphp'
 
 // Dashboard → Updates (update-core.php):
@@ -47,7 +48,7 @@ function run(mode: Mode): void {
     showChoice(`Update ${label}: "${button.value}"?`, [
       { key: 'y', label: 'Yes', run: () => { showToast(`Updating ${label}…`, ''); button.click() } },
       { key: 'n', label: 'No', run: () => {} },
-    ])
+    ], () => { markUpdateStep(mode === 'core' ? 'updateWpCore' : 'updateWpTranslations', false) })
   }
   tick()
 }

@@ -60,6 +60,7 @@ import { writeText, readText } from "./clipboard";
 import { DISABLED_SITES_KEY, hostOf, getDisabledSites, toggleSite } from "./sites";
 import { startScroll, stopScroll, scrollToTop, scrollToBottom, saveScrollPos, goScrollPos, clearScrollTarget } from "./scroll";
 import { fillFields, fillFieldsProva } from "./fillfields";
+import { initUpdateSites, markUpdateStep, toggleUpdateSites } from "./updatesites";
 import mappings from "../maps.csv";
 import projectsMappings from "../projects-map.csv";
 
@@ -106,6 +107,7 @@ type Action =
   | "updateWpPlugins"
   | "updateWpCore"
   | "updateWpTranslations"
+  | "updateSites"
   | "validateWpForms"
   | "editWpFormMail"
   | "disableWpUserBar"
@@ -416,7 +418,8 @@ async function goWpPostEdit(): Promise<void> {
   chrome.runtime.sendMessage({ type: "navigateTo", url: target, left: true });
 }
 
-const actions: Record<Action, () => void> = {
+// A result of false (or a promise of it) means the action did not start (see runAction).
+const actions: Record<Action, () => unknown> = {
   followLink: () => {
     session = beginHints("f", currentCount);
   },
@@ -628,7 +631,7 @@ const actions: Record<Action, () => void> = {
   showSeoInfo: () => { showSeoInfo(); },
   showWpPhp: () => { showWpPhp(); },
   showWpCache: () => { showWpCache(); },
-  toggleWpMigration: () => { void toggleWpMigration(); },
+  toggleWpMigration: () => toggleWpMigration(),
   deleteFluentSmtp: () => { deleteFluentSmtp(); },
   copyWpThemeName: () => {
     const theme = extractWpThemeName();
@@ -639,7 +642,7 @@ const actions: Record<Action, () => void> = {
   uploadWpPlugin: () => { uploadWpPlugin(); },
   installWpZipPlugin: () => { installWpZipPlugin(ATF_EMAIL_ZIP); },
   installWpMigrationZip: () => { installWpZipPlugin(AIOWM_ZIP); },
-  makeWpBackup: () => { void makeWpBackup(); },
+  makeWpBackup: () => makeWpBackup(),
   findInAccess: () => { void findInAccess(); },
   fillDigitalPlugins: () => { void fillDigitalPlugins(); },
   fillDigitalWp: () => { void fillDigitalWp(); },
@@ -649,6 +652,7 @@ const actions: Record<Action, () => void> = {
   updateWpPlugins: () => { updateWpPlugins(); },
   updateWpCore: () => { updateWpCore(); },
   updateWpTranslations: () => { updateWpTranslations(); },
+  updateSites: () => { toggleUpdateSites(); },
   validateWpForms: () => { validateWpForms(); },
   editWpFormMail: () => { editWpFormMail(); },
   disableWpUserBar: () => { disableWpUserBar(); },
@@ -775,7 +779,7 @@ function clearCount(): void {
 const topFrameActions = new Set<Action>([
   "showProjects", "saveProject", "showHelp", "showHistory", "goToTab",
   "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "editUrlCurrentTab", "editUrlNewTab",
-  "showWpCache",
+  "showWpCache", "updateSites",
 ]);
 
 function formatVideoTime(t: number): string {
@@ -794,6 +798,15 @@ function seekVideo(delta: number): void {
   showToast(`${delta > 0 ? "+" : ""}${delta}s → ${formatVideoTime(video.currentTime)}`, "Seek: ");
 }
 
+// Steps of the open `Us` panel turn green when they run. Marked before running: most of them
+// navigate away. An action that didn't start (returned false) is unmarked again.
+function runAction(action: Action): void {
+  const isStep = markUpdateStep(action, true);
+  const result = actions[action]();
+  if (!isStep) return;
+  void Promise.resolve(result).then((ok) => { if (ok === false) markUpdateStep(action, false); });
+}
+
 function dispatchAction(action: Action): void {
   currentCount = countPrefix ? Math.max(1, parseInt(countPrefix, 10)) : 1;
   clearCount();
@@ -804,7 +817,7 @@ function dispatchAction(action: Action): void {
     });
     return;
   }
-  actions[action]();
+  runAction(action);
 }
 
 if (window === window.top) {
@@ -1109,6 +1122,7 @@ chrome.storage.local.get("reloadedToast", (res) => {
   }
 });
 
+initUpdateSites((action) => runAction(action as Action));
 resumeWpMigration();
 resumeFluentSmtpDelete();
 resumeWpBackup();

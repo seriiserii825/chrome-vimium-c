@@ -102,6 +102,8 @@ Escape calls `unhoverLast()` which reverses both.
 
 **All-in-One WP Migration version guard** (`wpaiowm.ts`) — `wab` / `wat` call `checkAiowmVersion()` first: it reads the plugin row on plugins.php (current page, or `fetch` + `DOMParser` from any other admin page), takes the first `\d+(.\d+)+` from `.plugin-version-author-uri` (works in any admin language) and stops with an error toast unless it equals `AIOWM_VERSION` (7.79; `AIOWM_ZIP` is derived from it). Any new action on this plugin must call it first.
 
+**Update site checklist** (`updatesites.ts`) — `Us` toggles a non-modal panel at the top right with the 10 update steps (`wl`, `wab`, `wwu`, `wwt`, `wup`, `wua`, `wvf`, `wfe`, `wat`, `wp`). Clicking a step runs its action through `runAction` in content.ts and turns it green (pressing the hotkey while the panel is open does too); the circle only sets / clears the mark. Green = started, not verified: marked before running because most steps navigate; unmarked if the action returns `false` (All-in-One version guard) or the y/n dialog is cancelled (`showChoice` `onCancel`). State is in `chrome.storage.local` under `bs-update-sites:<host>` (without `www.`; key present = panel open), so it survives navigations and the new tab opened by `wl`. Closing (`Us` / ×) clears the marks; Escape does not close it.
+
 **Cache check** (`wpcache.ts`) — `wch` opens a popup with three sections (Cloudflare, WP plugin / hosting, browser cache), each with a badge, plus the purge steps in order. Requests the current page (home page from wp-admin) and one same-origin asset twice, logged out (`credentials: omit`): first fills the cache, second shows if it was used. Plugins are found by HTML comment / response header (`PLUGINS` table) and, when logged in, by active rows on plugins.php. Plugins that only drive a hosting cache (Aruba HiSpeed Cache) use `hostHeader` (`x-aruba-cache`). Probes use fetch `cache: 'no-cache'`, not `no-store` (its `Pragma: no-cache` makes Aruba answer BYPASS). `r` checks again, Escape / `q` closes.
 
 **Fill fields** (`fillfields.ts`) — `pfr` fills every field on the page whose `name` (without `[]`) is a row of `random_fields.csv` (`name,value1,value2,…`, bundled at build via `?raw`). One random column is used for the whole page so values belong together; selects / radios with no matching value get one of their real options; checkboxes only on a value match; readonly, file, password and non-rendered text fields are skipped. `pfp` fills every field regardless of name: `prova`, email `prova@mail.com`, tel `443344` (by type, or by name for plain text inputs), first option of selects / radios; checkboxes untouched.
@@ -138,6 +140,7 @@ Escape calls `unhoverLast()` which reverses both.
 | `native/` | Native messaging hosts: Projects + YouTube timecodes backup to git + push, plugin zip reader for `wai` (`install.sh`) |
 | `wpaiowm.ts` | All-in-One WP Migration constants + `checkAiowmVersion()` (version guard) |
 | `wpupdatecore.ts` | Updates page: core update (`wwu`) / translations update (`wwt`) |
+| `updatesites.ts` | Update-site checklist panel (`Us`) |
 | `wpcache.ts` | Cloudflare / plugin / browser cache check popup (`wch`) |
 | `wpinstallzip.ts` | Upload + activate a plugin zip from disk (`wai`) |
 | `fillfields.ts` | Fill fields with test values from `random_fields.csv` (`pfr`) or "prova" (`pfp`) |
