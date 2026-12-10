@@ -130,7 +130,8 @@ if,findInFields,Find text in input/textarea/select (Enter next; Esc jumps to fie
 er,reloadExtension,Reload extension,dev
 bs,blockSize,Show block size (hint),dev
 Sf,showFonts,Show fonts used on the page,dev
-Sl,showClassNames,Show class names (BEM / kebab-case) near blocks,dev
-Su,showLinkHrefs,Show link href near every <a>,dev
+Sc,showClassNames,Show class names (BEM / kebab-case) near blocks,dev
+Sl,showLinkHref,Show full link URL (hint),dev
+Su,showLinkHrefs,Show all link URLs (near every <a>),dev
 Sp,fullScreenshot,Screenshot of the entire page → ~/Downloads/<page title>.jpg,dev
 A-\,toggleSite,Enable / disable extension on this site,dev

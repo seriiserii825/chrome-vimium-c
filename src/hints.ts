@@ -3,6 +3,7 @@ import { showImageInfo, getImageNames } from './imageinfo'
 import { writeText, readText } from './clipboard'
 import { getScrollableBlocks, setScrollTarget } from './scroll'
 import { getBlocks, showBlockSize } from './blocksize'
+import { showLinkHref } from './linkhrefs'
 
 // Home-row first, then nearby keys for comfortable typing
 const CHARS = 'sadfjklewcpghnrtuoibvyxz'
@@ -111,7 +112,7 @@ export function generateLabels(n: number): string[] {
   return labels
 }
 
-export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs' | 'yh' | 'cf'
+export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs' | 'yh' | 'cf' | 'sl'
 
 export interface HintEntry {
   el: HTMLElement
@@ -481,7 +482,7 @@ function getCf7Forms(): HTMLElement[] {
 export function beginHints(mode: HintMode, count = 1): HintSession | null {
   const rawElements: HTMLElement[] | Clickable[] =
     (mode === 'y' || mode === 'ym' || mode === 'ydv' || mode === 'hci' || mode === 'hco') ? getCopyable()
-    : (mode === 'yl' || mode === 'yml' || mode === 'ydl') ? Array.from(document.querySelectorAll<HTMLElement>('a[href]')).filter(isVisible)
+    : (mode === 'yl' || mode === 'yml' || mode === 'ydl' || mode === 'sl') ? Array.from(document.querySelectorAll<HTMLElement>('a[href]')).filter(isVisible)
     : (mode === 'yi' || mode === 'ymi' || mode === 'ie' || mode === 'ic' || mode === 'is' || mode === 'pi' || mode === 'ptc' || mode === 'ygc' || mode === 'ygo') ? Array.from(document.querySelectorAll<HTMLElement>(
         'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([disabled]), textarea:not([disabled])'
       )).filter(isVisible)
@@ -873,6 +874,8 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
     setScrollTarget(entry.el)
   } else if (mode === 'bs') {
     showBlockSize(entry.el)
+  } else if (mode === 'sl') {
+    showLinkHref(entry.el as HTMLAnchorElement)
   } else if (mode === 'h') {
     unhoverLast()
     lastHovered = entry.el

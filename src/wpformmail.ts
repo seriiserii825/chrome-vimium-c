@@ -47,14 +47,17 @@ function waitFor<T>(find: () => T | null, onFound: (el: T) => void, onMissing: (
 function askIndex(): void {
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#the-list a.row-title'))
   if (!links.length) { showToast('No Contact Form 7 forms', ''); return }
-  const list = links.map((a, i) => `${i + 1}. ${a.textContent?.trim() ?? ''}`).join('  ·  ')
-  showPrompt(`Form index (1–${links.length}): ${list}`, '1', (value) => {
+  const names = links.map((a) => {
+    const id = new URL(a.href).searchParams.get('post')
+    return `${a.textContent?.trim() || '(no title)'}${id ? `  (id ${id})` : ''}`
+  })
+  showPrompt(`Form index (1–${links.length})`, '1', (value) => {
     const index = Number(value)
     const link = Number.isInteger(index) ? links[index - 1] : undefined
     if (!link) { showToast(`No form #${value}`, ''); return }
     save('edit')
     location.href = link.href
-  })
+  }, names)
 }
 
 function replaceRecipient(): void {

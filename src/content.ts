@@ -169,6 +169,7 @@ type Action =
   | "showSeoRelLinks"
   | "showFonts"
   | "showClassNames"
+  | "showLinkHref"
   | "showLinkHrefs"
   | "fullScreenshot"
   | "showSeoBlankLinks"
@@ -636,6 +637,7 @@ const actions: Record<Action, () => void> = {
   showSeoRelLinks: () => { showSeoRelLinks(); },
   showFonts: () => { showFontList(); },
   showClassNames: () => { showClassNames(); },
+  showLinkHref:  () => { hideLinkHrefs(); session = beginHints("sl"); if (!session) showToast("No links", ""); },
   showLinkHrefs: () => { showLinkHrefs(); },
   fullScreenshot: () => {
     chrome.runtime.sendMessage({ type: "fullScreenshot" }, (res?: { ok: boolean; file?: string; truncated?: boolean; error?: string }) => {

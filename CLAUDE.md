@@ -73,7 +73,7 @@ Escape calls `unhoverLast()` which reverses both.
 
 **Help popup** (`help.ts` / `help.css`) — `?` opens a centered modal listing all hotkeys from `maps.csv` in a 2-column grid. Escape / click backdrop / `×` closes it.
 
-**Prompt** (`prompt.ts` / `prompt.css`) — reusable inline input popup. `showPrompt(label, initialValue, onConfirm)`. Used by `ue` (edit URL → current tab) and `uE` (edit URL → new tab). Enter confirms, Escape cancels.
+**Prompt** (`prompt.ts` / `prompt.css`) — reusable inline input popup. `showPrompt(label, initialValue, onConfirm, options?)`; `options` renders a numbered list under the input (typed number highlights its row, click confirms it), used by `wfe` to list the CF7 forms. Used by `ue` (edit URL → current tab) and `uE` (edit URL → new tab). Enter confirms, Escape cancels.
 
 **Scroll** (`scroll.ts`) — physics-based: constant velocity while key held, linear deceleration after keyup via `requestAnimationFrame`. `scrollToTop`/`scrollToBottom` cancel any in-flight animation before calling `window.scrollTo`.
 
@@ -91,9 +91,9 @@ Escape calls `unhoverLast()` which reverses both.
 
 **Fonts** (`fontlist.ts`) — `Sf` opens a panel of the fonts used by visible text, grouped by computed `font-family` stack and sorted by element count. Each row shows the font actually rendered (first family in the stack that is generic, a loaded `@font-face`, or locally installed per a canvas width test), a sample in that font, the stack, and the weights / sizes / styles used. Clicking a row closes the panel, scrolls to the first element and outlines all elements using it for 2s. Below: every `document.fonts` face with weight/style/status. Escape / `q` closes.
 
-**Class names** (`classnames.ts`) — `Sl` toggles a badge at the top-left of every visible element that has classes matching one-word / kebab-case / BEM (`block__elem--mod`; other classes and `bs-*` ignored, max 1500 elements). Elements sharing the same corner are merged into one badge (one line each, outer first), badges are nudged down so they don't overlap. Colors: block blue, `__elem` green, `--mod` yellow. Hovering a line outlines the element and shows a tooltip (tag, id, all classes, size); click copies its classes. Escape / `q` / `Sl` closes.
+**Class names** (`classnames.ts`) — `Sc` toggles a badge at the top-left of every visible element that has classes matching one-word / kebab-case / BEM (`block__elem--mod`; other classes and `bs-*` ignored, max 1500 elements). Elements sharing the same corner are merged into one badge (one line each, outer first), badges are nudged down so they don't overlap. Colors: block blue, `__elem` green, `--mod` yellow. Hovering a line outlines the element and shows a tooltip (tag, id, all classes, size); click copies its classes. Escape / `q` / `Sc` closes.
 
-**Link hrefs** (`linkhrefs.ts`) — `Su` toggles a badge with the raw `href` attribute at the top-left of every visible `a[href]` / `area[href]` (max 1500), reusing the `Sl` badge styles and `resolveOverlaps`. Colors: same-host green, external blue, `#anchor` yellow, other schemes (mailto/tel/js) purple. Hover outlines the link and shows a tooltip (resolved URL, text, rel, target); click copies the resolved URL. Escape / `q` / `Su` closes.
+**Link hrefs** (`linkhrefs.ts`) — `Su` toggles a badge with the raw `href` attribute at the top-left of every visible `a[href]` / `area[href]` (max 1500), reusing the `Sc` badge styles and `resolveOverlaps`. Colors: same-host green, external blue, `#anchor` yellow, other schemes (mailto/tel/js) purple. Hover outlines the link and shows a tooltip (resolved URL, text, rel, target); click copies the resolved URL. Escape / `q` / `Su` closes. `Sl` (hint mode `sl`) shows the same details for one picked link: a popup with its full resolved URL that follows the link while scrolling; click copies the URL, Escape / `q` closes.
 
 **Full-page screenshot** (`screenshot.ts`, imported by background) — `Sp` sends `fullScreenshot`; background scrolls the tab's top frame one viewport at a time via `chrome.scripting`, `captureVisibleTab` each step (≥550 ms apart — Chrome's 2/s limit), hides fixed/sticky elements after the first frame so headers don't repeat, stitches on an `OffscreenCanvas` (capped at 32000 px tall), restores scroll and downloads `<page title>.jpg` to the default Downloads folder. Pages that scroll an inner element instead of the window only get the visible part.
 
@@ -138,8 +138,8 @@ Escape calls `unhoverLast()` which reverses both.
 | `seoheadings.ts` | Heading structure panel |
 | `seorel.ts` | Links-with-rel / target=_blank panels (`Srl`, `Stl`) |
 | `fontlist.ts` | Fonts used on the page panel (`Sf`) |
-| `classnames.ts` | Class-name badges on page blocks (`Sl`) |
-| `linkhrefs.ts` | Link href badges near every `<a>` (`Su`) |
+| `classnames.ts` | Class-name badges on page blocks (`Sc`) |
+| `linkhrefs.ts` | Link href badges near every `<a>` (`Su`), full URL of one link by hint (`Sl`) |
 | `screenshot.ts` | Full-page screenshot stitching (`Sp`, runs in background) |
 | `imageinfo.ts` | Image info popup (dimensions, size, type) |
 | `imagelist.ts` | All-images panel (`Ia`) |

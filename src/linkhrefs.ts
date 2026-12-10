@@ -7,6 +7,8 @@ const MAX_LINKS = 1500
 let overlay: HTMLElement | null = null
 let tooltip: HTMLElement | null = null
 let highlight: HTMLElement | null = null
+let popup: HTMLElement | null = null
+let popupLink: HTMLAnchorElement | null = null
 
 interface Item {
   el: HTMLAnchorElement | HTMLAreaElement
@@ -95,6 +97,7 @@ function makeBadge(item: Item): HTMLElement {
 
 export function showLinkHrefs(): void {
   if (overlay) { hideLinkHrefs(); return }
+  hideLinkHrefs()
 
   const items = collect()
   if (items.length === 0) { showToast('No visible links found', ''); return }
@@ -120,7 +123,54 @@ export function showLinkHrefs(): void {
   showToast(`${items.length} links${capped} — Esc / q to close`, '')
 }
 
+// `Sl`: popup with the full URL of one link, kept next to the link while scrolling.
+export function showLinkHref(el: HTMLAnchorElement): void {
+  hideLinkHrefs()
+
+  highlight = document.createElement('div')
+  highlight.id = 'bs-href-highlight'
+  highlight.style.display = 'block'
+
+  popup = document.createElement('div')
+  popup.id = 'bs-href-popup'
+  popup.textContent = describe(el)
+  popup.addEventListener('mousedown', (e) => { e.preventDefault(); e.stopPropagation() })
+  popup.addEventListener('click', (e) => {
+    e.stopPropagation()
+    writeText(el.href)
+    showToast(el.href)
+  })
+
+  popupLink = el
+  document.documentElement.append(highlight, popup)
+  placePopup()
+  addEventListener('scroll', placePopup, true)
+  addEventListener('resize', placePopup)
+}
+
+function placePopup(): void {
+  if (!popup || !highlight || !popupLink) return
+  const rect = popupLink.getBoundingClientRect()
+  highlight.style.top = `${rect.top}px`
+  highlight.style.left = `${rect.left}px`
+  highlight.style.width = `${rect.width}px`
+  highlight.style.height = `${rect.height}px`
+
+  const { width, height } = popup.getBoundingClientRect()
+  let top = rect.bottom + 6
+  if (top + height > innerHeight - 8) top = rect.top - height - 6
+  top = Math.max(8, Math.min(top, innerHeight - height - 8))
+  const left = Math.max(8, Math.min(rect.left, innerWidth - width - 8))
+  popup.style.top = `${top}px`
+  popup.style.left = `${left}px`
+}
+
 export function hideLinkHrefs(): void {
+  removeEventListener('scroll', placePopup, true)
+  removeEventListener('resize', placePopup)
+  popup?.remove()
+  popup = null
+  popupLink = null
   removeEventListener('scroll', hideTip, true)
   overlay?.remove()
   overlay = null
@@ -131,5 +181,5 @@ export function hideLinkHrefs(): void {
 }
 
 export function isLinkHrefsVisible(): boolean {
-  return overlay !== null
+  return overlay !== null || popup !== null
 }
