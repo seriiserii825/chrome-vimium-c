@@ -2,7 +2,8 @@ import { showChoice } from './choice'
 import { showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 
-const PLUGIN = 'fluent-smtp'
+const PLUGIN_SLUGS = ['fluent-smtp', 'fluentsmtp']
+const PLUGIN_FILE = 'fluent-smtp/fluent-smtp.php'
 const PLUGIN_NAME = 'FluentSMTP'
 // Survives the navigation to plugins.php and the reload after deactivation.
 const STORAGE_KEY = 'bs-wp-fluent-delete'
@@ -24,17 +25,27 @@ function isPluginsPage(): boolean {
   return /\/wp-admin\/plugins\.php$/.test(location.pathname)
 }
 
+// The slug in the link ids is `fluent-smtp` when WordPress has wordpress.org
+// data for the plugin, else `fluentsmtp` (from the plugin name): check both,
+// plus the plugin file in case the id is something else.
+function rowLink(action: 'deactivate' | 'delete'): HTMLElement | null {
+  return document.querySelector<HTMLElement>([
+    ...PLUGIN_SLUGS.map(slug => `a#${action}-${slug}`),
+    `tr[data-plugin="${PLUGIN_FILE}"] .row-actions .${action} a`,
+  ].join(', '))
+}
+
 // Active plugin: deactivate first (page reloads), then delete on the next load.
 // WordPress asks to confirm the delete itself and removes the row via AJAX.
 function step(): void {
-  const deactivate = document.getElementById(`deactivate-${PLUGIN}`)
+  const deactivate = rowLink('deactivate')
   if (deactivate) {
     save()
     showToast(`Deactivating ${PLUGIN_NAME}…`, '')
     deactivate.click()
     return
   }
-  const del = document.getElementById(`delete-${PLUGIN}`)
+  const del = rowLink('delete')
   if (!del) { showToast(`${PLUGIN_NAME} not installed`, ''); return }
   del.click()
 }
