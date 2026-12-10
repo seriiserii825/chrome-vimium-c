@@ -82,6 +82,7 @@ type Action =
   | "goDownloads"
   | "goWpAdmin"
   | "goAdminLogin"
+  | "goAdminLoginProgress"
   | "showWpPhp"
   | "toggleWpMigration"
   | "copyWpThemeName"
@@ -330,7 +331,8 @@ function langPrefix(base: string): string {
 }
 
 // First admin login path (from ADMIN_PATHS) that serves a login form; falls back to wp-login.php.
-async function findAdminLoginUrl(): Promise<string> {
+// `showProgress` shows a live list of the probed paths with their status (wg).
+async function findAdminLoginUrl(showProgress = false): Promise<string> {
   const base = wpBaseUrl();
   // Probe all paths in parallel, but respect priority order: pick the highest-priority
   // path that works, once all higher ones are known not to
@@ -349,31 +351,32 @@ async function findAdminLoginUrl(): Promise<string> {
     const lines = paths.map((path, i) => `${path.padEnd(width)}  ${statuses[i]}`);
     return [`Looking for admin login… ${seconds}s`, ...lines].join("\n");
   };
-  const progress = showProgressToast(render());
-  const timer = setInterval(() => progress.update(render()), 500);
+  const progress = showProgress ? showProgressToast(render()) : null;
+  const timer = progress ? setInterval(() => progress.update(render()), 500) : undefined;
   const checks = urls.map((url, i) => probeAdminLogin(url, ctrl.signal, (status) => {
     statuses[i] = status;
-    progress.update(render());
+    progress?.update(render());
   }));
   try {
     for (const check of checks) {
       const found = await check;
       if (!found) continue;
-      showToast(new URL(found).pathname, "Opening ");
+      if (showProgress) showToast(new URL(found).pathname, "Opening ");
       return found;
     }
     const fallback = `${base}/wp-login.php`;
-    showToast(new URL(fallback).pathname, "Login form not found, opening ");
+    if (showProgress) showToast(new URL(fallback).pathname, "Login form not found, opening ");
     return fallback;
   } finally {
     clearInterval(timer);
-    progress.close();
+    progress?.close();
     ctrl.abort(); // lower-priority probes still running are no longer needed
   }
 }
 
-async function goAdminLogin(): Promise<void> {
-  const url = await findAdminLoginUrl();
+async function goAdminLogin(showProgress = false): Promise<void> {
+  if (!showProgress) showToast("Looking for admin…", "");
+  const url = await findAdminLoginUrl(showProgress);
   chrome.runtime.sendMessage({ type: "navigateTo", url, left: true });
 }
 
@@ -556,6 +559,7 @@ const actions: Record<Action, () => void> = {
     chrome.runtime.sendMessage({ type: "navigateTo", url, left: true });
   },
   goAdminLogin: () => { void goAdminLogin(); },
+  goAdminLoginProgress: () => { void goAdminLogin(true); },
   yankPageId: () => {
     const bodyId = extractPostIdFromBodyClass();
     if (bodyId) { writeText(bodyId); showToast(bodyId); return; }

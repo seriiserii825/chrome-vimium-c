@@ -91,6 +91,7 @@ wae,enableWpLoginUpdates,Easy Updates Manager: ticked plugins → Bulk Actions "
 wup,goWpUpdatesPlugins,Open Easy Updates Manager plugins tab,wordpress
 wubd,disableWpUserBar,WordPress: disable admin toolbar for current user (profile → uncheck → save → back),wordpress
 wl,goAdminLogin,Open admin login in new tab (left of current) (/gestione → /login → /wp-admin),wordpress
+wg,goAdminLoginProgress,Open admin login in new tab (left of current) + live list of checked paths,wordpress
 wp,showWpPhp,Show WordPress and PHP versions (copies both + notification),wordpress
 wtc,copyWpThemeName,Copy WordPress theme folder name,wordpress
 wnp,uploadWpPlugin,WordPress: upload plugin (form → choose zip),wordpress
