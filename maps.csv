@@ -93,6 +93,7 @@ wubd,disableWpUserBar,WordPress: disable admin toolbar for current user (profile
 wl,goAdminLogin,Open admin login in new tab (left of current) (/gestione → /login → /wp-admin),wordpress
 wg,goAdminLoginProgress,Open admin login in new tab (left of current) + live list of checked paths,wordpress
 wp,showWpPhp,Show WordPress and PHP versions (copies both + notification),wordpress
+wch,showWpCache,WordPress: check Cloudflare / plugin / browser cache + what to purge,wordpress
 wtc,copyWpThemeName,Copy WordPress theme folder name,wordpress
 wnp,uploadWpPlugin,WordPress: upload plugin (form → choose zip),wordpress
 wai,installWpZipPlugin,WordPress: upload set-atf-email-mu-plugin.zip from disk (native host) → activate,wordpress

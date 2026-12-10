@@ -41,6 +41,7 @@ import { applyBestQuality } from "./videoquality";
 import { physicalKey } from "./keycode";
 import { showProgressToast, showToast } from "./toast";
 import { showWpPhp, hideWpPhp, isWpPhpVisible, wpAdminUrl } from "./wpphp";
+import { showWpCache, hideWpCache, refreshWpCache, isWpCacheVisible } from "./wpcache";
 import { toggleWpMigration, resumeWpMigration } from "./wpmigration";
 import { deleteFluentSmtp, resumeFluentSmtpDelete } from "./wpfluentdelete";
 import { uploadWpPlugin, resumeWpNewPlugin } from "./wpnewplugin";
@@ -84,6 +85,7 @@ type Action =
   | "goAdminLogin"
   | "goAdminLoginProgress"
   | "showWpPhp"
+  | "showWpCache"
   | "toggleWpMigration"
   | "copyWpThemeName"
   | "uploadWpPlugin"
@@ -609,6 +611,7 @@ const actions: Record<Action, () => void> = {
   pasteTableColumn: () => { session = beginHints("ptc"); },
   showSeoInfo: () => { showSeoInfo(); },
   showWpPhp: () => { showWpPhp(); },
+  showWpCache: () => { showWpCache(); },
   toggleWpMigration: () => { void toggleWpMigration(); },
   deleteFluentSmtp: () => { deleteFluentSmtp(); },
   copyWpThemeName: () => {
@@ -754,6 +757,7 @@ function clearCount(): void {
 const topFrameActions = new Set<Action>([
   "showProjects", "saveProject", "showHelp", "showHistory", "goToTab",
   "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "editUrlCurrentTab", "editUrlNewTab",
+  "showWpCache",
 ]);
 
 function formatVideoTime(t: number): string {
@@ -882,6 +886,13 @@ document.addEventListener(
         hideWpPhp();
         e.preventDefault();
       }
+      return;
+    }
+    if (isWpCacheVisible()) {
+      const key = physicalKey(e);
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (key === "Escape" || key === "q") { hideWpCache(); e.preventDefault(); }
+      else if (key === "r" && !e.repeat) { refreshWpCache(); e.preventDefault(); }
       return;
     }
     if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock', 'AltGraph'].includes(e.key)) return;
