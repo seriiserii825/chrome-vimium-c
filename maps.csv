@@ -108,6 +108,7 @@ wfd,deleteFluentSmtp,WordPress: deactivate + delete FluentSMTP plugin,wordpress
 wfmi,installFileManager,WordPress: install + activate WP File Manager then open its page,wordpress
 wfmd,deleteFileManager,WordPress: deactivate + delete WP File Manager plugin,wordpress
 wcfi,showCf7FormId,Contact Form 7: hints on forms → show + copy form id,wordpress
+Sfi,showCf7Ids,Contact Form 7 list: show form ids near titles (click copies),wordpress
 wfa,findInAccess,Find project in access.bludelego.it (domain from clipboard or page),wordpress
 dgpl,fillDigitalPlugins,Digital: maintenance operation → plugins "Tutti" + plugin names from clipboard → Save and stay,digital
 dgwp,fillDigitalWp,Digital: maintenance operation → WP + PHP versions from clipboard + 3 switches on → Save and stay,digital
@@ -137,7 +138,7 @@ if,findInFields,Find text in input/textarea/select (Enter next; Esc jumps to fie
 ?,showHelp,Show keyboard shortcuts,dev
 er,reloadExtension,Reload extension,dev
 bs,blockSize,Show block size (hint),dev
-Sf,showFonts,Show fonts used on the page,dev
+Sfnt,showFonts,Show fonts used on the page,dev
 Sc,showClassNames,Show class names (BEM / kebab-case) near blocks,dev
 Sl,showLinkHref,Show full link URL (hint),dev
 Su,showLinkHrefs,Show all link URLs (near every <a>),dev

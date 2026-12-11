@@ -90,7 +90,9 @@ Escape calls `unhoverLast()` which reverses both.
 
 **SEO tools** — `sh` (`seoinfo.ts`) shows a panel with meta title, description, og/twitter tags, and canonical URL. `st` (`seoheadings.ts`) shows the heading structure (h1–h3) as an outline panel. `Srl` (`seorel.ts`) lists every `a[rel]` / `area[rel]` with its rel value, text and href, plus rel badges on the page; clicking a row scrolls to the link and flashes an outline (hidden links are dimmed). `Stl` is the same panel for `target="_blank"` links (badge `_blank · <rel>`, to spot missing `noopener`; rows also show the link's `title` attribute when set). All panels close on Escape or `q`.
 
-**Fonts** (`fontlist.ts`) — `Sf` opens a panel of the fonts used by visible text, grouped by computed `font-family` stack and sorted by element count. Each row shows the font actually rendered (first family in the stack that is generic, a loaded `@font-face`, or locally installed per a canvas width test), a sample in that font, the stack, and the weights / sizes / styles used. Clicking a row closes the panel, scrolls to the first element and outlines all elements using it for 2s. Below: every `document.fonts` face with weight/style/status. Escape / `q` closes.
+**Form ids** (`cf7ids.ts`) — `Sfi` toggles a `#id` badge after every form title in the Contact Form 7 admin list (id from the `post` param of the `a.row-title` link); click copies the id. Escape / `q` / `Sfi` closes.
+
+**Fonts** (`fontlist.ts`) — `Sfnt` opens a panel of the fonts used by visible text, grouped by computed `font-family` stack and sorted by element count. Each row shows the font actually rendered (first family in the stack that is generic, a loaded `@font-face`, or locally installed per a canvas width test), a sample in that font, the stack, and the weights / sizes / styles used. Clicking a row closes the panel, scrolls to the first element and outlines all elements using it for 2s. Below: every `document.fonts` face with weight/style/status. Escape / `q` closes.
 
 **Class names** (`classnames.ts`) — `Sc` toggles a badge at the top-left of every visible element that has classes matching one-word / kebab-case / BEM (`block__elem--mod`; other classes and `bs-*` ignored, max 1500 elements). Elements sharing the same corner are merged into one badge (one line each, outer first), badges are nudged down so they don't overlap. Colors: block blue, `__elem` green, `--mod` yellow. Hovering a line outlines the element and shows a tooltip (tag, id, all classes, size); click copies its classes. Escape / `q` / `Sc` closes.
 
@@ -150,7 +152,8 @@ Escape calls `unhoverLast()` which reverses both.
 | `seoinfo.ts` | SEO meta info panel |
 | `seoheadings.ts` | Heading structure panel |
 | `seorel.ts` | Links-with-rel / target=_blank panels (`Srl`, `Stl`) |
-| `fontlist.ts` | Fonts used on the page panel (`Sf`) |
+| `fontlist.ts` | Fonts used on the page panel (`Sfnt`) |
+| `cf7ids.ts` | Form id badges in the Contact Form 7 list (`Sfi`) |
 | `classnames.ts` | Class-name badges on page blocks (`Sc`) |
 | `linkhrefs.ts` | Link href badges near every `<a>` (`Su`), full URL of one link by hint (`Sl`) |
 | `screenshot.ts` | Full-page screenshot stitching (`Sp`, runs in background) |

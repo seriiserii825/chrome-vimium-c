@@ -11,6 +11,7 @@ import "./seoheadings.css";
 import "./seorel.css";
 import "./fontlist.css";
 import "./classnames.css";
+import "./cf7ids.css";
 import "./linkhrefs.css";
 import "./tabswitcher.css";
 import "./timecode.css";
@@ -32,6 +33,7 @@ import { showSeoHeadings, hideSeoHeadings, isSeoHeadingsVisible } from "./seohea
 import { showSeoRelLinks, showSeoBlankLinks, hideSeoRelLinks, isSeoRelLinksVisible } from "./seorel";
 import { showFontList, hideFontList, isFontListVisible } from "./fontlist";
 import { showClassNames, hideClassNames, isClassNamesVisible } from "./classnames";
+import { showCf7Ids, hideCf7Ids, isCf7IdsVisible } from "./cf7ids";
 import { showLinkHrefs, hideLinkHrefs, isLinkHrefsVisible } from "./linkhrefs";
 import { showTimecode, hideTimecode, isTimecodeVisible, saveCurrentTimecode, goToTime, exportTimecodes, importTimecodes, startTimecodeWatcher } from "./timecode";
 import { showHistorySearch, hideHistorySearch, isHistorySearchVisible, HistoryEntry } from "./historysearch";
@@ -102,6 +104,7 @@ type Action =
   | "fillDigitalPlugins"
   | "fillDigitalWp"
   | "showCf7FormId"
+  | "showCf7Ids"
   | "blockWpLoginUpdates"
   | "enableWpLoginUpdates"
   | "updateWpPlugins"
@@ -674,6 +677,7 @@ const actions: Record<Action, () => unknown> = {
   showSeoRelLinks: () => { showSeoRelLinks(); },
   showFonts: () => { showFontList(); },
   showClassNames: () => { showClassNames(); },
+  showCf7Ids: () => { showCf7Ids(); },
   showLinkHref:  () => { hideLinkHrefs(); session = beginHints("sl"); if (!session) showToast("No links", ""); },
   showLinkHrefs: () => { showLinkHrefs(); },
   fullScreenshot: () => {
@@ -1028,6 +1032,7 @@ document.addEventListener(
       if (isSeoRelLinksVisible()) { hideSeoRelLinks(); e.preventDefault(); return; }
       if (isFontListVisible()) { hideFontList(); e.preventDefault(); return; }
       if (isClassNamesVisible()) { hideClassNames(); e.preventDefault(); return; }
+      if (isCf7IdsVisible()) { hideCf7Ids(); e.preventDefault(); return; }
       if (isLinkHrefsVisible()) { hideLinkHrefs(); e.preventDefault(); return; }
       if (isHistorySearchVisible()) { hideHistorySearch(); e.preventDefault(); return; }
       if (isFindVisible()) { hideFind(); e.preventDefault(); return; }
@@ -1052,6 +1057,7 @@ document.addEventListener(
     if (isSeoRelLinksVisible() && key === "q") { hideSeoRelLinks(); e.preventDefault(); return; }
     if (isFontListVisible() && key === "q") { hideFontList(); e.preventDefault(); return; }
     if (isClassNamesVisible() && key === "q") { hideClassNames(); e.preventDefault(); return; }
+    if (isCf7IdsVisible() && key === "q") { hideCf7Ids(); e.preventDefault(); return; }
     if (isLinkHrefsVisible() && key === "q") { hideLinkHrefs(); e.preventDefault(); return; }
     if (isHelpVisible() && key === "q") { hideHelp(); e.preventDefault(); return; }
 
