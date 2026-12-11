@@ -67,3 +67,20 @@
   z-index: 2147483646;
   pointer-events: none;
 }
+
+/* hci / hco: the same badges as hints */
+.bs-cls-hint {
+  margin: 0 4px 0 -4px;
+  padding: 0 4px;
+  font-weight: bold;
+  color: #000;
+  background: #ffff00;
+}
+
+#bs-vimium-hints .bs-cls-badge {
+  pointer-events: none;
+}
+
+.bs-cls-line.dim {
+  opacity: 0.2;
+}

@@ -4,15 +4,15 @@ import { writeText, readText } from './clipboard'
 import { getScrollableBlocks, setScrollTarget } from './scroll'
 import { getBlocks, showBlockSize } from './blocksize'
 import { showLinkHref } from './linkhrefs'
+import { buildClassHints } from './classnames'
 
 // Home-row first, then nearby keys for comfortable typing
 const CHARS = 'sadfjklewcpghnrtuoibvyxz'
 
-// Elements with their own text; `withFields` adds form fields, which have no text nodes.
-function getCopyable(withFields = false): HTMLElement[] {
+// Elements with their own text
+function getCopyable(): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>('*')).filter(el => {
     if (!isVisible(el)) return false
-    if (withFields && el.matches('input, select, textarea')) return true
     for (const child of Array.from(el.childNodes)) {
       if (child.nodeType === Node.TEXT_NODE && child.textContent?.trim()) return true
     }
@@ -481,9 +481,20 @@ function getCf7Forms(): HTMLElement[] {
     .filter(f => (f.classList.contains('wpcf7-form') || f.querySelector('input[name="_wpcf7"]')) && isVisible(f))
 }
 
+function beginClassHints(mode: HintMode): HintSession | null {
+  const container = document.createElement('div')
+  container.id = 'bs-vimium-hints'
+  document.documentElement.appendChild(container)
+  const entries = buildClassHints(container, CHARS.length ** 2, generateLabels)
+  if (entries.length === 0) { container.remove(); return null }
+  return { mode, entries, typed: '', container, count: 1 }
+}
+
 export function beginHints(mode: HintMode, count = 1): HintSession | null {
+  if (mode === 'hci' || mode === 'hco') return beginClassHints(mode)
+
   const rawElements: HTMLElement[] | Clickable[] =
-    (mode === 'y' || mode === 'ym' || mode === 'ydv' || mode === 'hci' || mode === 'hco') ? getCopyable(mode === 'hco')
+    (mode === 'y' || mode === 'ym' || mode === 'ydv') ? getCopyable()
     : (mode === 'yl' || mode === 'yml' || mode === 'ydl' || mode === 'sl') ? Array.from(document.querySelectorAll<HTMLElement>('a[href]')).filter(isVisible)
     : (mode === 'yi' || mode === 'ymi' || mode === 'ie' || mode === 'ic' || mode === 'is' || mode === 'pi' || mode === 'ptc' || mode === 'ygc' || mode === 'ygo') ? Array.from(document.querySelectorAll<HTMLElement>(
         'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([disabled]), textarea:not([disabled])'

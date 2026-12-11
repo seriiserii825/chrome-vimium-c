@@ -449,9 +449,11 @@ const actions: Record<Action, () => unknown> = {
   },
   copyInnerHtml: () => {
     session = beginHints("hci");
+    if (!session) showToast("No BEM / kebab-case classes found", "");
   },
   copyOuterHtml: () => {
     session = beginHints("hco");
+    if (!session) showToast("No BEM / kebab-case classes found", "");
   },
   yankLinkUrl: () => {
     session = beginHints("yl");

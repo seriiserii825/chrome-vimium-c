@@ -48,8 +48,8 @@ yml,yankMultiLinkUrl,Copy multiple link URLs,copy
 ydv,yankRangeText,Copy text of a range of elements (first + last hint),copy
 ydl,yankRangeLinkUrl,Copy URLs of a range of links (first + last hint),copy
 yp,yankPageId,Copy WordPress page/post ID,copy
-hci,copyInnerHtml,Copy inner HTML of element,copy
-hco,copyOuterHtml,Copy outer HTML of element,copy
+hci,copyInnerHtml,Copy inner HTML of block (pick by class),copy
+hco,copyOuterHtml,Copy outer HTML of block (pick by class),copy
 ys,copySvg,Copy SVG code to clipboard,copy
 ytc,copyTableColumn,Copy table column,table
 ytmc,copyTableMultiColumn,Copy multiple table columns,table
@@ -142,5 +142,5 @@ Sfnt,showFonts,Show fonts used on the page,dev
 Sc,showClassNames,Show class names (BEM / kebab-case) near blocks,dev
 Sl,showLinkHref,Show full link URL (hint),dev
 Su,showLinkHrefs,Show all link URLs (near every <a>),dev
-Sp,fullScreenshot,Screenshot of the entire page → ~/Downloads/<page title>.jpg,dev
+Spo,fullScreenshot,Screenshot of the entire page → ~/Downloads/<page title>.jpg,dev
 A-\,toggleSite,Enable / disable extension on this site,dev

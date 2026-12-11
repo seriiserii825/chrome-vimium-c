@@ -27,7 +27,8 @@ function isOwnUi(el: Element): boolean {
   return el.closest('[id^="bs-"]') !== null
 }
 
-function collect(): Item[] {
+// `viewportOnly` (hints): skip what can't be seen now, positions are clamped viewport coords.
+function collect(viewportOnly = false, max = MAX_ELEMENTS): Item[] {
   const items: Item[] = []
   for (const el of Array.from(document.body?.querySelectorAll('[class]') ?? [])) {
     if (el instanceof SVGElement && !(el instanceof SVGSVGElement)) continue
@@ -36,9 +37,12 @@ function collect(): Item[] {
     if (isOwnUi(el)) continue
     const rect = el.getBoundingClientRect()
     if (rect.width < 1 || rect.height < 1) continue
-    if (!el.checkVisibility({ visibilityProperty: true })) continue
-    items.push({ el, classes, top: rect.top + scrollY, left: rect.left + scrollX })
-    if (items.length >= MAX_ELEMENTS) break
+    if (viewportOnly && (rect.bottom <= 0 || rect.right <= 0 || rect.top >= innerHeight || rect.left >= innerWidth)) continue
+    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: viewportOnly })) continue
+    items.push(viewportOnly
+      ? { el, classes, top: Math.max(0, rect.top), left: Math.max(0, rect.left) }
+      : { el, classes, top: rect.top + scrollY, left: rect.left + scrollX })
+    if (items.length >= max) break
   }
   return items
 }
@@ -82,13 +86,17 @@ function hideTip(): void {
   if (highlight) highlight.style.display = 'none'
 }
 
-function makeLine(item: Item): HTMLElement {
-  const line = document.createElement('div')
-  line.className = 'bs-cls-line'
-  item.classes.forEach((c, i) => {
+function appendClasses(line: HTMLElement, classes: string[]): void {
+  classes.forEach((c, i) => {
     if (i) line.appendChild(document.createTextNode(' '))
     line.appendChild(classSpan(c))
   })
+}
+
+function makeLine(item: Item): HTMLElement {
+  const line = document.createElement('div')
+  line.className = 'bs-cls-line'
+  appendClasses(line, item.classes)
   line.addEventListener('mouseenter', () => showFor(item.el, line))
   line.addEventListener('mouseleave', hideTip)
   line.addEventListener('mousedown', (e) => { e.preventDefault(); e.stopPropagation() })
@@ -120,16 +128,8 @@ export function resolveOverlaps(badges: HTMLElement[]): void {
   }
 }
 
-export function showClassNames(): void {
-  if (overlay) { hideClassNames(); return }
-
-  const items = collect()
-  if (items.length === 0) { showToast('No BEM / kebab-case classes found', ''); return }
-
-  overlay = document.createElement('div')
-  overlay.id = 'bs-cls-overlay'
-
-  // Elements sharing the same top-left (wrapper + inner block) go into one badge, outer first
+// Elements sharing the same top-left (wrapper + inner block) go into one badge, outer first
+function buildBadges(items: Item[], parent: HTMLElement, lineFor: (item: Item) => HTMLElement): HTMLElement[] {
   const groups: Item[][] = []
   const byPos = new Map<string, Item[]>()
   for (const it of items) {
@@ -140,16 +140,78 @@ export function showClassNames(): void {
   }
   groups.sort((a, b) => a[0].top - b[0].top || a[0].left - b[0].left)
 
-  const badges: HTMLElement[] = []
-  for (const g of groups) {
+  return groups.map(g => {
     const badge = document.createElement('div')
     badge.className = 'bs-cls-badge'
     badge.style.top = `${Math.round(g[0].top)}px`
     badge.style.left = `${Math.round(g[0].left)}px`
-    for (const it of g) badge.appendChild(makeLine(it))
-    overlay.appendChild(badge)
-    badges.push(badge)
-  }
+    for (const it of g) badge.appendChild(lineFor(it))
+    parent.appendChild(badge)
+    return badge
+  })
+}
+
+// Like resolveOverlaps, but badges must stay on screen: go down, and if there is no room, up.
+function placeInViewport(badges: HTMLElement[]): void {
+  const placed: { top: number; left: number; right: number; bottom: number }[] = []
+  const sizes = badges.map(b => ({ w: b.offsetWidth, h: b.offsetHeight }))
+  badges.forEach((b, i) => {
+    const { w, h } = sizes[i]
+    const maxTop = Math.max(0, innerHeight - h)
+    const base = Math.min(parseFloat(b.style.top), maxTop)
+    const left = Math.max(0, Math.min(parseFloat(b.style.left), innerWidth - w))
+    const column = placed.filter(p => left < p.right && left + w > p.left)
+    const hitAt = (top: number) => column.find(p => top < p.bottom && top + h > p.top)
+    let top = base
+    for (let hit = hitAt(top); hit && top <= maxTop; hit = hitAt(top)) top = hit.bottom + 1
+    if (top > maxTop) {
+      top = base
+      for (let hit = hitAt(top); hit && top >= 0; hit = hitAt(top)) top = hit.top - h - 1
+      if (top < 0) top = base
+    }
+    b.style.top = `${top}px`
+    b.style.left = `${left}px`
+    placed.push({ top, left, right: left + w, bottom: top + h })
+  })
+}
+
+// Sc-style badges with a hint label on every line (`hci` / `hco`), drawn into the hints container.
+export function buildClassHints(
+  container: HTMLElement,
+  max: number,
+  labelsFor: (n: number) => string[],
+): Array<{ el: HTMLElement; label: string; node: HTMLElement }> {
+  hideClassNames()
+  const items = collect(true, max)
+  const labels = labelsFor(items.length)
+  const entries: Array<{ el: HTMLElement; label: string; node: HTMLElement }> = []
+  const labelOf = new Map(items.map((it, i) => [it, labels[i]]))
+  const badges = buildBadges(items, container, (item) => {
+    const label = labelOf.get(item)!
+    const line = document.createElement('div')
+    line.className = 'bs-cls-line'
+    const hint = document.createElement('span')
+    hint.className = 'bs-cls-hint'
+    hint.textContent = label
+    line.appendChild(hint)
+    appendClasses(line, item.classes)
+    entries.push({ el: item.el as HTMLElement, label, node: line })
+    return line
+  })
+  placeInViewport(badges)
+  return entries
+}
+
+export function showClassNames(): void {
+  if (overlay) { hideClassNames(); return }
+
+  const items = collect()
+  if (items.length === 0) { showToast('No BEM / kebab-case classes found', ''); return }
+
+  overlay = document.createElement('div')
+  overlay.id = 'bs-cls-overlay'
+
+  const badges = buildBadges(items, overlay, makeLine)
 
   highlight = document.createElement('div')
   highlight.id = 'bs-cls-highlight'
