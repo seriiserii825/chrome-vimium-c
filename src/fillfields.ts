@@ -48,10 +48,31 @@ function showFilled(filled: number): void {
   showToast(filled > 0 ? `Filled ${filled} field${filled === 1 ? '' : 's'}` : 'No fields to fill on this page', '')
 }
 
+// Anti-spam traps that count as rendered (e.g. Honeypot for CF7: a 1x1px clipped wrapper).
+// Filling one makes the form answer "spam"
+const HONEYPOT_RE = /honey-?_?pot/i
+
+function isHoneypot(el: Field): boolean {
+  return HONEYPOT_RE.test(`${el.name} ${el.id}`) || el.closest('[class*="honeypot" i]:not(form, body, html)') !== null
+}
+
+function isVisuallyHidden(el: HTMLElement): boolean {
+  const rect = el.getBoundingClientRect()
+  if (rect.right + window.scrollX <= 0 || rect.bottom + window.scrollY <= 0) return true
+  for (let node: HTMLElement | null = el; node && node !== document.body; node = node.parentElement) {
+    const style = getComputedStyle(node)
+    // overflow / width don't apply to these
+    if (style.display === 'inline' || style.display === 'contents') continue
+    const { width, height } = node.getBoundingClientRect()
+    if ((width <= 1 || height <= 1) && (node === el || style.overflow !== 'visible')) return true
+  }
+  return false
+}
+
 function fillText(el: HTMLInputElement | HTMLTextAreaElement, value: string): boolean {
   if (el.readOnly) return false
   // Not rendered: closed popups and honeypots
-  if (!el.checkVisibility({ checkVisibilityCSS: true })) return false
+  if (!el.checkVisibility({ checkVisibilityCSS: true }) || isVisuallyHidden(el)) return false
   // <input type="date"> only takes yyyy-mm-dd
   el.value = el.type === 'date' ? value.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, '$3-$2-$1') : value
   emitChange(el)
@@ -59,6 +80,7 @@ function fillText(el: HTMLInputElement | HTMLTextAreaElement, value: string): bo
 }
 
 function fillField(el: Field, value: string, pick: number, fields: Field[]): boolean {
+  if (isHoneypot(el)) return false
   if (el instanceof HTMLSelectElement) return fillSelect(el, value, pick)
   if (el.type === 'radio') return fillRadio(el as HTMLInputElement, value, pick, fields)
   if (el.type === 'checkbox') {
