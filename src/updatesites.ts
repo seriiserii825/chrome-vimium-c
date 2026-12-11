@@ -1,5 +1,5 @@
 // `Us`: checklist for updating a WordPress site. A small panel at the top-right that stays
-// open across navigations and tabs of the same host until it is closed (`Us` again or ×).
+// open across navigations and tabs of the same host until it is closed (×); `Us` hides / shows it.
 // Clicking a step (or pressing its hotkey) runs the action and turns the step green;
 // clicking the check circle only sets / clears the mark. It never takes the keyboard.
 type Step = { hotkey: string; action: string; label: string }
@@ -47,7 +47,9 @@ export function markUpdateStep(action: string, checked: boolean): boolean {
 }
 
 export function toggleUpdateSites(): void {
-  store(done ? null : [])
+  // Open: only hide / show on this page (a reload shows it again); × closes and clears the marks.
+  if (host) host.style.display = host.style.display === 'none' ? '' : 'none'
+  else store([])
 }
 
 export function initUpdateSites(run: Runner): void {
@@ -81,6 +83,7 @@ function render(): void {
         button { font:inherit; color:inherit; background:none; border:0; border-radius:6px; padding:4px 6px; cursor:pointer; }
         button:hover { background:#313244; }
         header button { color:#a6adc8; }
+        .note { margin:0 4px 8px; padding:6px 8px; border:2px solid #ef4444; border-radius:6px; text-align:center; }
         .step { display:flex; align-items:center; }
         .mark { flex:none; width:30px; height:30px; display:grid; place-items:center; }
         .mark span { width:18px; height:18px; border:2px solid #6c7086; border-radius:50%; display:grid; place-items:center;
@@ -93,6 +96,7 @@ function render(): void {
       </style>
       <section class="panel" aria-label="Update site">
         <header><h2></h2><button type="button" class="reset">Reset</button><button type="button" class="close" aria-label="Close">×</button></header>
+        <p class="note">Use <b>Us</b> to toggle visibility</p>
         <div class="steps"></div>
       </section>`
     // Keep focus on the page: a focused button would react to Enter / Space.
