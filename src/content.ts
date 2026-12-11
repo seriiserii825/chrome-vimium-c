@@ -32,6 +32,7 @@ import { showSeoInfo, hideSeoInfo, isSeoInfoVisible } from "./seoinfo";
 import { showSeoHeadings, hideSeoHeadings, isSeoHeadingsVisible } from "./seoheadings";
 import { showSeoRelLinks, showSeoBlankLinks, hideSeoRelLinks, isSeoRelLinksVisible } from "./seorel";
 import { showFontList, hideFontList, isFontListVisible } from "./fontlist";
+import { getMainMenuUrls } from "./mainmenu";
 import { showClassNames, hideClassNames, isClassNamesVisible } from "./classnames";
 import { showCf7Ids, hideCf7Ids, isCf7IdsVisible } from "./cf7ids";
 import { showLinkHrefs, hideLinkHrefs, isLinkHrefsVisible } from "./linkhrefs";
@@ -187,6 +188,8 @@ type Action =
   | "showLinkHref"
   | "showLinkHrefs"
   | "fullScreenshot"
+  | "menuScreenshots"
+  | "menuScreenshotsMobile"
   | "showSeoBlankLinks"
   | "inputEdit"
   | "inputClearEdit"
@@ -431,6 +434,12 @@ async function goWpPostEdit(): Promise<void> {
     ? editUrl
     : `${await findAdminLoginUrl()}?redirect_to=${encodeURIComponent(editUrl)}`;
   chrome.runtime.sendMessage({ type: "navigateTo", url: target, left: true });
+}
+
+function startMenuScreenshots(mode: "desktop" | "mobile"): void {
+  const urls = getMainMenuUrls();
+  if (urls.length === 0) { showToast("No main menu links found (main-menu / js-main-menu)", ""); return; }
+  chrome.runtime.sendMessage({ type: "menuScreenshots", urls, mode });
 }
 
 // A result of false (or a promise of it) means the action did not start (see runAction).
@@ -689,6 +698,8 @@ const actions: Record<Action, () => unknown> = {
       showToast(res.file ?? "", res.truncated ? "Saved (cut at 32000px): " : "Saved: ");
     });
   },
+  menuScreenshots: () => { startMenuScreenshots("desktop"); },
+  menuScreenshotsMobile: () => { startMenuScreenshots("mobile"); },
   showSeoBlankLinks: () => { showSeoBlankLinks(); },
   inputEdit: () => { session = beginHints("ie"); },
   inputEditStart: () => { session = beginHints("is"); },
@@ -797,7 +808,7 @@ function clearCount(): void {
 const topFrameActions = new Set<Action>([
   "showProjects", "saveProject", "showHelp", "showHistory", "goToTab",
   "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "editUrlCurrentTab", "editUrlNewTab",
-  "showWpCache", "updateSites",
+  "showWpCache", "updateSites", "menuScreenshots", "menuScreenshotsMobile",
 ]);
 
 function formatVideoTime(t: number): string {
@@ -839,7 +850,8 @@ function dispatchAction(action: Action): void {
 }
 
 if (window === window.top) {
-  chrome.runtime.onMessage.addListener((msg: { type?: string; action?: string }, _sender, sendResponse) => {
+  chrome.runtime.onMessage.addListener((msg: { type?: string; action?: string; text?: string }, _sender, sendResponse) => {
+    if (msg.type === "pageToast" && msg.text) { showToast("", msg.text); return; }
     if (msg.type !== "runAction" || !msg.action || !topFrameActions.has(msg.action as Action)) return;
     // Keyboard focus is still inside the iframe: take it back, or keys typed into the
     // overlay (tab switcher labels etc.) would go to the frame.

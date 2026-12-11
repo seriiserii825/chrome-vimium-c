@@ -142,5 +142,7 @@ Sfnt,showFonts,Show fonts used on the page,dev
 Sc,showClassNames,Show class names (BEM / kebab-case) near blocks,dev
 Sl,showLinkHref,Show full link URL (hint),dev
 Su,showLinkHrefs,Show all link URLs (near every <a>),dev
-Spo,fullScreenshot,Screenshot of the entire page → ~/Downloads/<page title>.jpg,dev
+Spo,fullScreenshot,Screenshot of one page (full height) → ~/Downloads/<page title>.jpg,dev
+Spa,menuScreenshots,Screenshots of all main menu pages → ~/Downloads/<domain>/<page title>.jpg,dev
+Spm,menuScreenshotsMobile,Mobile (350px) screenshots of all main menu pages → ~/Downloads/<domain>/<page title> (mobile).jpg,dev
 A-\,toggleSite,Enable / disable extension on this site,dev

@@ -1,5 +1,5 @@
 import { DISABLED_SITES_KEY, hostOf, getDisabledSites, toggleSite } from "./sites";
-import { captureFullPage } from "./screenshot";
+import { captureFullPage, capturePages } from "./screenshot";
 
 (async () => {
   const res = await chrome.storage.local.get("reloadedToast");
@@ -34,6 +34,17 @@ chrome.runtime.onMessage.addListener((msg: { type: string; url?: string; urls?: 
   if (type === "fullScreenshot" && _sender.tab?.id !== undefined) {
     captureFullPage(_sender.tab.id, _sender.tab.windowId).then(sendResponse);
     return true;
+  }
+
+  // No sendResponse: the run can take minutes. The result comes back as a toast in the sender's tab.
+  if (type === "menuScreenshots" && msg.urls?.length && _sender.tab?.id !== undefined) {
+    const { tab } = _sender;
+    const tabId = _sender.tab.id;
+    void capturePages(tab, msg.urls, msg.mode === "mobile").then(async (text) => {
+      await chrome.tabs.update(tabId, { active: true });
+      await chrome.tabs.sendMessage(tabId, { type: "pageToast", text }, { frameId: 0 });
+    }).catch(() => {});
+    return;
   }
 
   if (type === "searchHistory") {

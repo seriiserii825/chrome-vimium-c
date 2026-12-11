@@ -99,7 +99,7 @@ Escape calls `unhoverLast()` which reverses both.
 
 **Link hrefs** (`linkhrefs.ts`) — `Su` toggles a badge with the raw `href` attribute at the top-left of every visible `a[href]` / `area[href]` (max 1500), reusing the `Sc` badge styles and `resolveOverlaps`. Colors: same-host green, external blue, `#anchor` yellow, other schemes (mailto/tel/js) purple. Hover outlines the link and shows a tooltip (resolved URL, text, rel, target); click copies the resolved URL. Escape / `q` / `Su` closes. `Sl` (hint mode `sl`) shows the same details for one picked link: a popup with its full resolved URL that follows the link while scrolling; click copies the URL, Escape / `q` closes.
 
-**Full-page screenshot** (`screenshot.ts`, imported by background) — `Sp` sends `fullScreenshot`; background scrolls the tab's top frame one viewport at a time via `chrome.scripting`, `captureVisibleTab` each step (≥550 ms apart — Chrome's 2/s limit), hides fixed/sticky elements after the first frame so headers don't repeat, stitches on an `OffscreenCanvas` (capped at 32000 px tall), restores scroll and downloads `<page title>.jpg` to the default Downloads folder. Pages that scroll an inner element instead of the window only get the visible part.
+**Full-page screenshot** (`screenshot.ts`, imported by background) — `Spo` sends `fullScreenshot`; background first scrolls the page to the bottom and back (`preScroll`: starts on-scroll animations and lazy images), then scrolls the tab's top frame one viewport at a time via `chrome.scripting`, `captureVisibleTab` each step (800 ms after each scroll, for animations; Chrome's limit is 2/s), hides fixed/sticky elements after the first frame so headers don't repeat, stitches on an `OffscreenCanvas` (capped at 32000 px tall), restores scroll and saves `<page title>.jpg` to `~/Downloads` through the native host `native/save_screenshot.py` (`com.bs.vimium_screenshot`; `chrome.downloads` would open a save dialog when Chrome's "Ask where to save each file" is on — it's only the fallback without the host). Pages that scroll an inner element instead of the window only get the visible part. A progress box (`pageProgress`) is shown in the page and removed before every capture. If the user switches tabs, capturing waits until the tab is active again. `Spa` (`menuScreenshots`) does this for every same-site link of the main menu (`mainmenu.ts`: `main-menu` / `js-main-menu` as id or class): `capturePages` opens each in a temporary active tab and saves to `~/Downloads/<host without www>/`; closing that tab cancels the rest; the result returns as a `pageToast` message. `Spm` (`menuScreenshotsMobile`) is the same at 350 px width: `chrome.debugger` (`debugger` permission) emulates the size before the page loads and takes the captures (a Chrome window can't be that narrow); files get a ` (mobile)` suffix; pauses are shorter (`MOBILE_PAUSES`: no animations on mobile).
 
 **Install plugin zip** (`wpinstallzip.ts`) — `wai` uploads `~/Documents/plugins-wp/set-atf-email-mu-plugin.zip` (`ATF_EMAIL_ZIP`) on any WP admin page (`wami` does the same with `all-in-one-wp-migration-7-79.zip`, `AIOWM_ZIP`; the path is carried in the sessionStorage state): navigates to `plugin-install.php?tab=upload`, gets the bytes from the native host `native/plugin_zip.py` (`com.bs.vimium_plugin_zip`, background message `pluginZipNative`; serves only `*.zip` inside `~/Documents/plugins-wp`, in 600 KB base64 chunks because of the 1 MB reply cap), puts them into `#pluginzip` via `DataTransfer` and submits. On the `update.php` result page it clicks "Replace current with uploaded" if the plugin exists, then "Activate". Steps survive navigations via `sessionStorage` `bs-wp-install-zip` (120 s max age). After `wami` the installed version is checked again on plugins.php. `wnp` (`wpnewplugin.ts`) is the manual version (opens the file chooser).
 
@@ -140,7 +140,7 @@ Escape calls `unhoverLast()` which reverses both.
 | `scroll.ts` | Physics scroll |
 | `projects.ts` | Saved tab sets panel (`tp` / `ts`), port of Quick Tabs Project |
 | `popup.ts` + `popup.html` | Toolbar popup hosting the projects panel (`Alt+P`) |
-| `native/` | Native messaging hosts: Projects + YouTube timecodes backup to git + push, plugin zip reader for `wai` (`install.sh`) |
+| `native/` | Native messaging hosts: Projects + YouTube timecodes backup to git + push, plugin zip reader for `wai`, screenshot saver for `Spo` / `Spa` (`install.sh`) |
 | `wpaiowm.ts` | All-in-One WP Migration constants + `checkAiowmVersion()` (version guard) |
 | `wpupdatecore.ts` | Updates page: core update (`wwu`) / translations update (`wwt`) |
 | `updatesites.ts` | Update-site checklist panel (`Us`) |
@@ -157,7 +157,8 @@ Escape calls `unhoverLast()` which reverses both.
 | `cf7ids.ts` | Form id badges in the Contact Form 7 list (`Sfi`) |
 | `classnames.ts` | Class-name badges on page blocks (`Sc`) |
 | `linkhrefs.ts` | Link href badges near every `<a>` (`Su`), full URL of one link by hint (`Sl`) |
-| `screenshot.ts` | Full-page screenshot stitching (`Sp`, runs in background) |
+| `screenshot.ts` | Full-page screenshot stitching (`Spo`, `Spa`; runs in background) |
+| `mainmenu.ts` | Page URLs from the site's main menu (for `Spa`) |
 | `imageinfo.ts` | Image info popup (dimensions, size, type) |
 | `imagelist.ts` | All-images panel (`Ia`) |
 | `blocksize.ts` | Block size popup (`bs`) |
