@@ -347,15 +347,20 @@ function langPrefix(base: string): string {
 // `showProgress` shows a live list of the probed paths with their status (wg).
 async function findAdminLoginUrl(showProgress = false): Promise<string> {
   const base = wpBaseUrl();
-  // Probe all paths in parallel, but respect priority order: pick the highest-priority
-  // path that works, once all higher ones are known not to
+  // The first path is the most used one, so it is probed alone (the other probes would slow it
+  // down on slow hosts). Only if it fails the rest are probed in parallel, still in priority
+  // order: pick the highest-priority path that works, once all higher ones are known not to
   // Multilingual sites (WPML/Polylang) may serve the login only under the language prefix
   // (/en/gestione), so each path is also probed as base + /<lang> + path, right after the plain one
   const lang = langPrefix(base);
-  const urls = ADMIN_PATHS.flatMap((path) => lang ? [base + path, base + lang + path] : [base + path]);
+  // Trailing slash: without it WordPress answers with a redirect to the same path + "/", and on
+  // slow hosts (2–3 s per PHP request) that doubles the wait. Files (wp-login.php) stay as is.
+  const paths = ADMIN_PATHS.map((path) => /\/$|\.\w+$|[?#]/.test(path) ? path : `${path}/`);
+  const urls = paths.flatMap((path) => lang ? [base + path, base + lang + path] : [base + path]);
+  const firstCount = lang ? 2 : 1; // the first path's URLs: plain + under the language prefix
   const ctrl = new AbortController();
   // Live list of the probed paths with their status and the elapsed time
-  const statuses = urls.map(() => "… checking");
+  const statuses: string[] = urls.map((_, i) => i < firstCount ? "… checking" : "· waiting");
   const started = Date.now();
   const render = (): string => {
     const paths = urls.map((url) => new URL(url).pathname);
@@ -366,16 +371,23 @@ async function findAdminLoginUrl(showProgress = false): Promise<string> {
   };
   const progress = showProgress ? showProgressToast(render()) : null;
   const timer = progress ? setInterval(() => progress.update(render()), 500) : undefined;
-  const checks = urls.map((url, i) => probeAdminLogin(url, ctrl.signal, (status) => {
-    statuses[i] = status;
-    progress?.update(render());
-  }));
+  const probe = (url: string, i: number): Promise<string | null> => {
+    const report = (status: string): void => {
+      statuses[i] = status;
+      progress?.update(render());
+    };
+    report("… checking");
+    return probeAdminLogin(url, ctrl.signal, report);
+  };
   try {
-    for (const check of checks) {
-      const found = await check;
-      if (!found) continue;
-      if (showProgress) showToast(new URL(found).pathname, "Opening ");
-      return found;
+    for (const [from, to] of [[0, firstCount], [firstCount, urls.length]]) {
+      const checks = urls.slice(from, to).map((url, i) => probe(url, from + i));
+      for (const check of checks) {
+        const found = await check;
+        if (!found) continue;
+        if (showProgress) showToast(new URL(found).pathname, "Opening ");
+        return found;
+      }
     }
     const fallback = `${base}/wp-login.php`;
     if (showProgress) showToast(new URL(fallback).pathname, "Login form not found, opening ");
