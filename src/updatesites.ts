@@ -96,7 +96,7 @@ function render(): void {
       </style>
       <section class="panel" aria-label="Update site">
         <header><h2></h2><button type="button" class="reset">Reset</button><button type="button" class="close" aria-label="Close">×</button></header>
-        <p class="note">Use <b>Us</b> to toggle visibility</p>
+        <p class="note"><b>Us</b> - open or toggle<br><b>x</b> - reset and close forever</p>
         <div class="steps"></div>
       </section>`
     // Keep focus on the page: a focused button would react to Enter / Space.
