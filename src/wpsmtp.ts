@@ -2,13 +2,15 @@ import { wpAdminUrl } from './wpphp'
 import { installWpZipPlugin, ATF_EMAIL_ZIP } from './wpinstallzip'
 
 // `wsm`: popup with the mail plugins of the site: ATF Central Email Gateway (mu-plugin),
-// FluentSMTP and WP SMTP. Without the ATF gateway, `i` installs it (`wai`).
+// FluentSMTP, WP SMTP and WP Mail SMTP (free / Pro). Without the ATF gateway, `i` installs it (`wai`).
 type Found = { name: string; state: 'active' | 'inactive' | 'missing'; version: string | null }
 
 const CHECKS: { name: string; page: 'mustuse' | 'all'; selector: string }[] = [
   { name: 'ATF Email (mu-plugin)', page: 'mustuse', selector: 'tr[data-slug="atf-central-email-gateway"], tr[data-plugin="atf-email-gateway.php"]' },
   { name: 'FluentSMTP', page: 'all', selector: 'tr[data-slug="fluent-smtp"], tr[data-plugin^="fluent-smtp/"]' },
   { name: 'WP SMTP', page: 'all', selector: 'tr[data-slug="wp-smtp"], tr[data-plugin^="wp-smtp/"]' },
+  // Free (`wp-mail-smtp`) and Pro (`wp-mail-smtp-pro`): the row title tells which one.
+  { name: 'WP Mail SMTP', page: 'all', selector: 'tr[data-slug="wp-mail-smtp"], tr[data-slug="wp-mail-smtp-pro"], tr[data-plugin^="wp-mail-smtp/"], tr[data-plugin^="wp-mail-smtp-pro/"]' },
 ]
 
 let dismiss: (() => void) | null = null
@@ -39,6 +41,7 @@ function find(doc: Document, name: string, selector: string): Found {
   const row = doc.querySelector(selector)
   if (!row) return { name, state: 'missing', version: null }
   const version = row.querySelector('.plugin-version-author-uri')?.textContent?.match(/\d+(?:\.\d+)+/)?.[0] ?? null
+  if (name === 'WP Mail SMTP' && row.getAttribute('data-plugin')?.startsWith('wp-mail-smtp-pro/')) name = 'WP Mail SMTP Pro'
   return { name, state: row.classList.contains('active') ? 'active' : 'inactive', version }
 }
 
