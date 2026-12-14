@@ -3,13 +3,17 @@ import { wpAdminUrl } from './wpphp'
 
 // Dashboard → Updates: copy the names of the plugins about to be updated (from
 // #update-plugins-table), then select all plugins and press "Update plugins"
-// (#upgrade-plugins-2).
+// (#upgrade-plugins-2). When the updates finish, open plugins.php.
 const PAGE = 'update-core.php'
 // Survives the navigation to update-core.php.
 const STORAGE_KEY = 'bs-wp-update-plugins'
 // A stale request (e.g. bounced through the login page) must not fire later.
 const MAX_AGE_MS = 30_000
 const WAIT_MS = 5_000
+// Set when "Update plugins" is pressed: once the updates finish, go to plugins.php.
+const DONE_KEY = 'bs-wp-update-plugins-done'
+// Updating many plugins can take minutes.
+const DONE_MAX_AGE_MS = 15 * 60_000
 
 function isUpdateCorePage(): boolean {
   return /\/wp-admin\/update-core\.php$/.test(location.pathname)
@@ -77,6 +81,7 @@ function update(): void {
     }
     button.scrollIntoView({ block: 'center' })
     showToast(`Updating ${boxes.length} plugin(s)…`, '')
+    sessionStorage.setItem(DONE_KEY, String(Date.now()))
     button.click()
   }
   void tick()
@@ -88,8 +93,36 @@ export function updateWpPlugins(): void {
   location.href = wpAdminUrl(document, location.href, PAGE).href
 }
 
+// update-core.php?action=do-plugin-upgrade runs the updates inside an iframe
+// (update.php?action=update-selected); its load event fires when all are done.
+function goToPluginsWhenDone(): void {
+  const iframe = document.querySelector<HTMLIFrameElement>('.wrap iframe[src*="update.php"]')
+  if (!iframe) return
+  let fired = false
+  const done = () => {
+    if (fired) return
+    fired = true
+    const doc = iframe.contentDocument
+    if (doc?.querySelector('.error, .notice-error')) {
+      notify('Plugin updates finished with errors — staying on this page')
+      return
+    }
+    notify('Plugin updates done → Plugins page')
+    setTimeout(() => { location.href = wpAdminUrl(document, location.href, 'plugins.php').href }, 800)
+  }
+  iframe.addEventListener('load', done)
+  const doc = iframe.contentDocument
+  if (doc && doc.readyState === 'complete' && doc.location.href !== 'about:blank') done()
+}
+
 export function resumeWpUpdatePlugins(): void {
   if (window !== window.top) return
+  const doneRaw = sessionStorage.getItem(DONE_KEY)
+  if (doneRaw && isUpdateCorePage() && new URLSearchParams(location.search).get('action') === 'do-plugin-upgrade') {
+    sessionStorage.removeItem(DONE_KEY)
+    if (Date.now() - Number(doneRaw) < DONE_MAX_AGE_MS) goToPluginsWhenDone()
+    return
+  }
   const raw = sessionStorage.getItem(STORAGE_KEY)
   if (!raw) return
   sessionStorage.removeItem(STORAGE_KEY)
