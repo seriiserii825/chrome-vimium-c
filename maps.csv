@@ -91,6 +91,7 @@ wwt,updateWpTranslations,WordPress: Updates page → confirm y/n → "Update tra
 Us,updateSites,WordPress: update checklist panel (top right) — click a step to run it and mark it green,wordpress
 A-x,closeUpdateSites,WordPress: close the update checklist and reset its marks,wordpress
 wfe,editWpFormMail,Contact Form 7: forms list → ask form index → Mail tab → copy recipient + set mine → save,wordpress
+wsm,showWpSmtp,WordPress: SMTP check — ATF Email mu-plugin / FluentSMTP / WP SMTP (i installs ATF Email if missing),wordpress
 wvf,validateWpForms,Contact Form 7: validate configuration of all forms (validate page → submit),wordpress
 wad,blockWpLoginUpdates,Easy Updates Manager: ticked plugins → Bulk Actions "Plugin updates off" → Apply,wordpress
 wae,enableWpLoginUpdates,Easy Updates Manager: ticked plugins → Bulk Actions "Plugin updates on" → Apply,wordpress

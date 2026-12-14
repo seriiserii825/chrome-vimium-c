@@ -11,6 +11,7 @@ const STEPS: Step[] = [
   { hotkey: 'wup', action: 'goWpUpdatesPlugins', label: 'Check site for updates' },
   { hotkey: 'wua', action: 'updateWpPlugins', label: 'Update all plugins' },
   { hotkey: 'wwt', action: 'updateWpTranslations', label: 'Update translations' },
+  { hotkey: 'wsm', action: 'showWpSmtp', label: 'SMTP / ATF Email' },
   { hotkey: 'wvf', action: 'validateWpForms', label: 'Update forms' },
   { hotkey: 'wfe', action: 'editWpFormMail', label: 'Set form email' },
   { hotkey: 'wat', action: 'toggleWpMigration', label: 'Deactivate All-in-One' },

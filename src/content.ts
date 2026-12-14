@@ -45,6 +45,7 @@ import { physicalKey } from "./keycode";
 import { showProgressToast, showToast } from "./toast";
 import { showWpPhp, hideWpPhp, isWpPhpVisible, wpAdminUrl } from "./wpphp";
 import { showWpCache, hideWpCache, refreshWpCache, isWpCacheVisible } from "./wpcache";
+import { showWpSmtp, hideWpSmtp, isWpSmtpVisible, installFromWpSmtp } from "./wpsmtp";
 import { toggleWpMigration, resumeWpMigration } from "./wpmigration";
 import { deleteFluentSmtp, resumeFluentSmtpDelete } from "./wpfluentdelete";
 import { uploadWpPlugin, resumeWpNewPlugin } from "./wpnewplugin";
@@ -92,6 +93,7 @@ type Action =
   | "goAdminLoginProgress"
   | "showWpPhp"
   | "showWpCache"
+  | "showWpSmtp"
   | "toggleWpMigration"
   | "copyWpThemeName"
   | "uploadWpPlugin"
@@ -658,6 +660,7 @@ const actions: Record<Action, () => unknown> = {
   showSeoInfo: () => { showSeoInfo(); },
   showWpPhp: () => { showWpPhp(); },
   showWpCache: () => { showWpCache(); },
+  showWpSmtp: () => { showWpSmtp(); },
   toggleWpMigration: () => toggleWpMigration(),
   deleteFluentSmtp: () => { deleteFluentSmtp(); },
   copyWpThemeName: () => {
@@ -810,7 +813,7 @@ function clearCount(): void {
 const topFrameActions = new Set<Action>([
   "showProjects", "saveProject", "showHelp", "showHistory", "goToTab",
   "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "editUrlCurrentTab", "editUrlNewTab",
-  "showWpCache", "updateSites", "closeUpdateSites", "menuScreenshots", "menuScreenshotsMobile",
+  "showWpCache", "showWpSmtp", "updateSites", "closeUpdateSites", "menuScreenshots", "menuScreenshotsMobile",
 ]);
 
 function formatVideoTime(t: number): string {
@@ -949,6 +952,13 @@ document.addEventListener(
         hideWpPhp();
         e.preventDefault();
       }
+      return;
+    }
+    if (isWpSmtpVisible()) {
+      const key = physicalKey(e);
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (key === "Escape" || key === "q") { hideWpSmtp(); e.preventDefault(); }
+      else if (key === "i" && !e.repeat) { installFromWpSmtp(); e.preventDefault(); }
       return;
     }
     if (isWpCacheVisible()) {
