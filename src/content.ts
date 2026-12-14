@@ -63,7 +63,7 @@ import { writeText, readText } from "./clipboard";
 import { DISABLED_SITES_KEY, hostOf, getDisabledSites, toggleSite } from "./sites";
 import { startScroll, stopScroll, scrollToTop, scrollToBottom, saveScrollPos, goScrollPos, clearScrollTarget } from "./scroll";
 import { fillFields, fillFieldsProva } from "./fillfields";
-import { initUpdateSites, markUpdateStep, toggleUpdateSites } from "./updatesites";
+import { closeUpdateSites, initUpdateSites, markUpdateStep, toggleUpdateSites } from "./updatesites";
 import mappings from "../maps.csv";
 import projectsMappings from "../projects-map.csv";
 
@@ -112,6 +112,7 @@ type Action =
   | "updateWpCore"
   | "updateWpTranslations"
   | "updateSites"
+  | "closeUpdateSites"
   | "validateWpForms"
   | "editWpFormMail"
   | "disableWpUserBar"
@@ -679,6 +680,7 @@ const actions: Record<Action, () => unknown> = {
   updateWpCore: () => { updateWpCore(); },
   updateWpTranslations: () => { updateWpTranslations(); },
   updateSites: () => { toggleUpdateSites(); },
+  closeUpdateSites: () => { closeUpdateSites(); },
   validateWpForms: () => { validateWpForms(); },
   editWpFormMail: () => { editWpFormMail(); },
   disableWpUserBar: () => { disableWpUserBar(); },
@@ -808,7 +810,7 @@ function clearCount(): void {
 const topFrameActions = new Set<Action>([
   "showProjects", "saveProject", "showHelp", "showHistory", "goToTab",
   "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "editUrlCurrentTab", "editUrlNewTab",
-  "showWpCache", "updateSites", "menuScreenshots", "menuScreenshotsMobile",
+  "showWpCache", "updateSites", "closeUpdateSites", "menuScreenshots", "menuScreenshotsMobile",
 ]);
 
 function formatVideoTime(t: number): string {
