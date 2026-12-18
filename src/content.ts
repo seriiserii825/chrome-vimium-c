@@ -86,6 +86,7 @@ type Action =
   | "goScrollPos"
   | "goUpUrl"
   | "goRootUrl"
+  | "openRootUrlNewTab"
   | "goExtensions"
   | "goExtensionShortcuts"
   | "goDownloads"
@@ -600,6 +601,7 @@ const actions: Record<Action, () => unknown> = {
   goRootUrl: () => {
     window.location.href = window.location.origin + "/";
   },
+  openRootUrlNewTab: () => { chrome.runtime.sendMessage({ type: "navigateTo", url: window.location.origin + "/" }) },
   goExtensions:         () => { chrome.runtime.sendMessage({ type: "navigateTo", url: "chrome://extensions/" }) },
   goExtensionShortcuts: () => { chrome.runtime.sendMessage({ type: "navigateTo", url: "chrome://extensions/shortcuts" }) },
   goDownloads:          () => { chrome.runtime.sendMessage({ type: "navigateTo", url: "chrome://downloads/" }) },
@@ -817,7 +819,7 @@ function clearCount(): void {
 // Hints, scrolling, find etc. stay in the frame they were pressed in.
 const topFrameActions = new Set<Action>([
   "showProjects", "saveProject", "showHelp", "showHistory", "goToTab",
-  "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "editUrlCurrentTab", "editUrlNewTab",
+  "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "editUrlCurrentTab", "editUrlNewTab", "openRootUrlNewTab",
   "showWpCache", "showWpSmtp", "installWpSecurity", "updateSites", "closeUpdateSites", "menuScreenshots", "menuScreenshotsMobile",
 ]);
 

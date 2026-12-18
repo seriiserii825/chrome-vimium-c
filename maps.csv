@@ -18,6 +18,7 @@ M,nextTab,Switch to next tab,tab
 <<,moveTabLeft,Move tab left,tab
 ty,duplicateTab,Duplicate current tab,tab
 tn,newTab,Open new tab,tab
+tf,openRootUrlNewTab,Open site root (domain without path) in new tab,tab
 tb,openClipboardUrl,Open URL from clipboard in new tab,tab
 oi,openIncognito,Open current tab in incognito window,tab
 x,closeTab,Close current tab,tab
