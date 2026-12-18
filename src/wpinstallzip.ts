@@ -1,8 +1,9 @@
 import { showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
+import { WP_SECURITY_PHP, checkWpSecurityInstalled } from './wpsecurity'
 import { AIOWM_VERSION, AIOWM_ZIP, checkAiowmVersion } from './wpaiowm'
 
-// `wai` / `wami`: upload a plugin zip from disk (read by the native host native/plugin_zip.py,
+// `wai` / `wami` / `wsi`: upload a plugin zip from disk (read by the native host native/plugin_zip.py,
 // since a content script can't read local files), then activate it.
 export const ATF_EMAIL_ZIP = '~/Documents/plugins-wp/set-atf-email-mu-plugin.zip'
 export { AIOWM_ZIP }
@@ -129,6 +130,7 @@ export function resumeWpZipPlugin(): void {
     const message = notice?.innerText.trim() || 'Plugin activated'
     // The uploaded zip must have installed exactly the expected version (error toast otherwise).
     if (path === AIOWM_ZIP) void checkAiowmVersion().then(ok => { if (ok) showToast(`${message} (v${AIOWM_VERSION})`, '') })
+    else if (path === WP_SECURITY_PHP) void checkWpSecurityInstalled()
     else showToast(message, '')
   }
 }

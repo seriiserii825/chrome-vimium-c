@@ -49,6 +49,7 @@ import { showWpSmtp, hideWpSmtp, isWpSmtpVisible, installFromWpSmtp } from "./wp
 import { toggleWpMigration, resumeWpMigration } from "./wpmigration";
 import { deleteFluentSmtp, resumeFluentSmtpDelete } from "./wpfluentdelete";
 import { uploadWpPlugin, resumeWpNewPlugin } from "./wpnewplugin";
+import { installWpSecurity, WP_SECURITY_PHP } from "./wpsecurity";
 import { installWpZipPlugin, resumeWpZipPlugin, ATF_EMAIL_ZIP, AIOWM_ZIP } from "./wpinstallzip";
 import { makeWpBackup, resumeWpBackup } from "./wpbackup";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
@@ -98,6 +99,7 @@ type Action =
   | "copyWpThemeName"
   | "uploadWpPlugin"
   | "installWpZipPlugin"
+  | "installWpSecurity"
   | "installWpMigrationZip"
   | "makeWpBackup"
   | "goFluentSmtp"
@@ -671,6 +673,9 @@ const actions: Record<Action, () => unknown> = {
   },
   uploadWpPlugin: () => { uploadWpPlugin(); },
   installWpZipPlugin: () => { installWpZipPlugin(ATF_EMAIL_ZIP); },
+  installWpSecurity: () => {
+    void installWpSecurity(() => { installWpZipPlugin(WP_SECURITY_PHP); });
+  },
   installWpMigrationZip: () => { installWpZipPlugin(AIOWM_ZIP); },
   makeWpBackup: () => makeWpBackup(),
   findInAccess: () => { void findInAccess(); },
@@ -813,7 +818,7 @@ function clearCount(): void {
 const topFrameActions = new Set<Action>([
   "showProjects", "saveProject", "showHelp", "showHistory", "goToTab",
   "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "editUrlCurrentTab", "editUrlNewTab",
-  "showWpCache", "showWpSmtp", "updateSites", "closeUpdateSites", "menuScreenshots", "menuScreenshotsMobile",
+  "showWpCache", "showWpSmtp", "installWpSecurity", "updateSites", "closeUpdateSites", "menuScreenshots", "menuScreenshotsMobile",
 ]);
 
 function formatVideoTime(t: number): string {

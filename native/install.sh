@@ -2,7 +2,7 @@
 # Registers the native messaging hosts for Chrome / Chromium / Brave:
 #   com.bs.vimium_projects  — Projects backup  (projects_backup.py)
 #   com.bs.vimium_timecodes — YouTube timecodes (timecodes_backup.py)
-#   com.bs.vimium_plugin_zip — WordPress plugin zips for `wai` (plugin_zip.py)
+#   com.bs.vimium_plugin_zip — WordPress plugin zips for `wai`, wp-security.php for `wsi` (plugin_zip.py)
 #   com.bs.vimium_screenshot — saves Spo / Spa screenshots to ~/Downloads (save_screenshot.py)
 # Usage: native/install.sh [projects-dir]   (default: ~/Documents/vimium-tabs)
 # Without an argument an existing projects_backup.local.sh (custom dir) is kept.
@@ -79,6 +79,6 @@ if ! git -C "$PROJECTS_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; the
   echo "WARNING: $PROJECTS_DIR is not a git repo — Ctrl+E backups won't be committed or pushed" >&2
 fi
 echo "timecodes host: $TIMECODES_PATH"
-echo "plugin zip host: $PLUGIN_ZIP_SCRIPT (serves ~/Documents/plugins-wp/*.zip)"
+echo "plugin zip host: $PLUGIN_ZIP_SCRIPT (serves ~/Documents/plugins-wp/*.zip and wp-security.php)"
 echo "screenshot host: $SCREENSHOT_SCRIPT (saves to ~/Downloads)"
 echo "logs: ~/.cache/vimium-projects-backup.log, ~/.cache/vimium-timecodes-backup.log, ~/.cache/vimium-plugin-zip.log"
