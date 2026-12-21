@@ -1,4 +1,5 @@
 import { showErrorToast, showToast } from './toast'
+import { writeText } from './clipboard'
 import { wpAdminUrl } from './wpphp'
 import { AIOWM_NAME, checkAiowmVersion } from './wpaiowm'
 
@@ -48,15 +49,35 @@ function waitForBackups(start: () => void): void {
 export async function copyWpBackupLink(start: () => void): Promise<boolean> {
   if (!await checkAiowmVersion()) return false
   if (isBackupsPage()) { waitForBackups(start); return true }
-  sessionStorage.setItem(STORAGE_KEY, String(Date.now()))
-  location.href = wpAdminUrl(document, location.href, 'admin.php?page=ai1wm_backups').href
+  goToBackups('hints')
   return true
 }
 
+// After `wab` → m: backups page, copy the newest backup's link (top row), no hints.
+function copyLatest(): void {
+  const first = getBackupNames()[0]
+  const url = backupDownloadUrl(first)
+  void writeText(url).then(() => copyBackupLinkDone(url))
+}
+
+export function copyLatestWpBackupLink(): void {
+  if (isBackupsPage()) { waitForBackups(copyLatest); return }
+  goToBackups('latest')
+}
+
+type Mode = 'hints' | 'latest'
+
+function goToBackups(mode: Mode): void {
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ mode, at: Date.now() }))
+  location.href = wpAdminUrl(document, location.href, 'admin.php?page=ai1wm_backups').href
+}
+
 export function resumeWpBackupLink(start: () => void): void {
-  const at = Number(sessionStorage.getItem(STORAGE_KEY))
-  if (!at) return
+  const raw = sessionStorage.getItem(STORAGE_KEY)
+  if (!raw) return
   sessionStorage.removeItem(STORAGE_KEY)
-  if (Date.now() - at > MAX_AGE_MS || !isBackupsPage()) return
-  waitForBackups(start)
+  let data: { mode: Mode, at: number }
+  try { data = JSON.parse(raw) as { mode: Mode, at: number } } catch { return }
+  if (Date.now() - data.at > MAX_AGE_MS || !isBackupsPage()) return
+  waitForBackups(data.mode === 'latest' ? copyLatest : start)
 }

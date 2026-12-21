@@ -2,8 +2,8 @@
 // content.ts never sees these keys.
 export type Choice = { key: string; label: string; run: () => void }
 
-// `onCancel`: n, Escape or q.
-export function showChoice(message: string, options: Choice[], onCancel?: () => void): void {
+// `onCancel`: n, Escape or q. `defaultKey`: the option Enter picks.
+export function showChoice(message: string, options: Choice[], onCancel?: () => void, defaultKey?: string): void {
   document.getElementById('bs-choice')?.remove()
   const el = document.createElement('div')
   el.id = 'bs-choice'
@@ -18,7 +18,7 @@ export function showChoice(message: string, options: Choice[], onCancel?: () => 
     btn.className = 'bs-choice-btn'
     btn.innerHTML = '<span></span>'
     btn.querySelector('span')!.textContent = o.key
-    btn.append(` ${o.label}`)
+    btn.append(` ${o.label}${o.key === defaultKey ? ' (Enter)' : ''}`)
     btn.addEventListener('click', () => pick(o))
     el.appendChild(btn)
   }
@@ -38,7 +38,8 @@ export function showChoice(message: string, options: Choice[], onCancel?: () => 
     e.preventDefault()
     e.stopImmediatePropagation()
     if (e.key === 'Escape' || e.key === 'q') { close(); onCancel?.(); return }
-    const o = options.find(o => o.key === e.key.toLowerCase())
+    const key = e.key === 'Enter' && defaultKey ? defaultKey : e.key.toLowerCase()
+    const o = options.find(o => o.key === key)
     if (o) pick(o)
   }
 

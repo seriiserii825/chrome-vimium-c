@@ -690,7 +690,7 @@ const actions: Record<Action, () => unknown> = {
     void installWpSecurity(() => { installWpZipPlugin(WP_SECURITY_PHP); });
   },
   installWpMigrationZip: () => { installWpZipPlugin(AIOWM_ZIP); },
-  makeWpBackup: () => makeWpBackup(() => void copyWpBackupLink(startBackupLinkHints)),
+  makeWpBackup: () => makeWpBackup(),
   copyWpBackupLink: () => copyWpBackupLink(startBackupLinkHints),
   deleteOldWpBackups: () => deleteOldWpBackups(),
   findInAccess: () => { void findInAccess(); },
@@ -1189,7 +1189,7 @@ chrome.storage.local.get("reloadedToast", (res) => {
 initUpdateSites((action) => runAction(action as Action));
 resumeWpMigration();
 resumeFluentSmtpDelete();
-resumeWpBackup(() => void copyWpBackupLink(startBackupLinkHints));
+resumeWpBackup();
 resumeWpBackupLink(startBackupLinkHints);
 resumeWpBackupDelete();
 resumeWpNewPlugin();

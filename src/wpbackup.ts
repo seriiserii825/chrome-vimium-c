@@ -1,5 +1,6 @@
 import { showErrorToast, showToast } from './toast'
 import { showChoice } from './choice'
+import { copyLatestWpBackupLink } from './wpbackuplink'
 import { wpAdminUrl } from './wpphp'
 import { AIOWM_NAME as PLUGIN_NAME, AIOWM_PLUGIN as PLUGIN, checkAiowmVersion } from './wpaiowm'
 // Survives the navigations: export page → plugins.php → activation reload → export page.
@@ -46,16 +47,17 @@ function goTo(page: string, pending: Pending): void {
 const DONE_WAIT_MS = 30 * 60_000
 
 // When the export finishes, ai1wm shows a modal with a "Download" link: ask what to do with it.
-// a = click it (download now), m = manual (`wamcdl`: backups page → copy the link), n = nothing.
-function askOnDone(manual: () => void): void {
+// a = click it (download now), m = manual (default, Enter): backups page → copy the newest
+// backup's link (top row), n = nothing.
+function askOnDone(): void {
   const find = (): HTMLAnchorElement | null =>
     document.querySelector<HTMLAnchorElement>('a.ai1wm-button-download[href]')
   const ask = (link: HTMLAnchorElement): void => {
     showChoice(`${PLUGIN_NAME}: backup done — download?`, [
       { key: 'a', label: 'auto (download now)', run: () => link.click() },
-      { key: 'm', label: 'manual (copy link)', run: manual },
+      { key: 'm', label: 'manual (backups page, copy link)', run: copyLatestWpBackupLink },
       { key: 'n', label: 'nothing', run: () => {} },
-    ])
+    ], undefined, 'm')
   }
   const ready = find()
   if (ready) { ask(ready); return }
@@ -72,7 +74,7 @@ function askOnDone(manual: () => void): void {
 
 // "Esporta su" → "File": starts the export to a downloadable file.
 // No export form = plugin inactive (WordPress shows "not allowed" instead) → activate it first.
-function exportToFile(activated: boolean, manual: () => void): void {
+function exportToFile(activated: boolean): void {
   const file = document.getElementById('ai1wm-export-file')
   if (!file) {
     if (activated) { showErrorToast(`${PLUGIN_NAME} export not found`, ''); return }
@@ -82,7 +84,7 @@ function exportToFile(activated: boolean, manual: () => void): void {
   }
   document.querySelector<HTMLElement>('.ai1wm-button-export .ai1wm-button-main')?.click()
   file.click()
-  askOnDone(manual)
+  askOnDone()
 }
 
 function activate(): void {
@@ -100,21 +102,20 @@ function activate(): void {
 }
 
 // false = the version check failed, nothing was started.
-// `manual`: run when "manual" is picked after the backup (content.ts passes `wamcdl`).
-export async function makeWpBackup(manual: () => void): Promise<boolean> {
+export async function makeWpBackup(): Promise<boolean> {
   if (!await checkAiowmVersion()) return false
-  if (isExportPage()) { exportToFile(false, manual); return true }
+  if (isExportPage()) { exportToFile(false); return true }
   goTo('admin.php?page=ai1wm_export', { step: 'export' })
   return true
 }
 
-export function resumeWpBackup(manual: () => void): void {
+export function resumeWpBackup(): void {
   const pending = take()
   if (!pending) return
   if (pending.step === 'activate') {
     if (isPluginsPage()) activate()
   } else if (isExportPage()) {
-    exportToFile(!!pending.activated, manual)
+    exportToFile(!!pending.activated)
   } else if (pending.activated && isPluginsPage()) {
     // After activation WordPress reloads plugins.php: go on to export.
     // Any other page (e.g. bounced to wp-login.php) drops the request — no redirect loop.
