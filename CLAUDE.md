@@ -55,7 +55,8 @@ Hint modes (hotkeys are from `maps.csv` — check there for the authoritative li
 - `inc` / `inmc` — hints on inputs / textareas with a `name` (shown next to the label); copy one name / several joined by a space (Enter to finish, duplicates skipped)
 - `wcfi` — hints on Contact Form 7 forms (`form.wpcf7-form` or with a `_wpcf7` field); each hint shows `CF7 #<id>` (from `_wpcf7`, fallback `wpcf7-f<id>` in the unit tag), picking one copies the id + toast
 - `wamcdl` — All-in-One WP Migration: opens `admin.php?page=ai1wm_backups` (sessionStorage `bs-wp-backup-link`, waits up to 8 s for the list), hints on `.ai1wm-backup-filename` (mode `wb`, `wpbackuplink.ts`); picking one copies the row's `a[download]` href (fallback `<site>/wp-content/ai1wm-backups/<file>`). Calls `checkAiowmVersion()` first
-- `hci` / `hco` — copy inner / outer HTML: `Sc`-style class badges (`buildClassHints` in `classnames.ts`) for elements in the viewport, with a hint label on every line; only elements with classes `Sc` would show
+- `wamdb` — not a hint mode (`wpbackupdelete.ts`): All-in-One WP Migration backups page (sessionStorage `bs-wp-backup-delete`), prompt for a count (rows listed bottom-up, typed N highlights rows 1..N via `showPrompt(..., upTo)`), y/n with the names, then deletes that many from the bottom of the list (oldest; the newest is always kept) by POSTing `secret_key` + `archive` to `admin-ajax.php?action=ai1wm_backups` (key: `"secret_key"` in any inline `var ai1wm_*` script, fallback background `aiowmSecretKey` reads `window.ai1wm_backups` in the MAIN world) — the ⋯ → Delete item's `confirm()` can't be accepted from a content script — and reloads with the result toast. Calls `checkAiowmVersion()` first
+- `hci` / `hco` — copy inner / outer HTML: `Sc`-style class badges (`buildClassHints` in `classnames.ts`) for elements in the viewport, with a hint label on every line; only elements with classes `Sc` would show (hint mode: elements smaller than 24×24 px skipped, each line shows only the first class + `+N`; after the first typed char non-matching badges hide and the matching lines show all classes)
 - `ymv` — multi-select copy: accumulate text from multiple elements, Enter to copy all joined by `\n`
 - `Tc` / `Tmc` — copy table column / multiple table columns
 - `A-h` — hover element: activates CSS `:hover` via stylesheet rewriting + dispatches JS mouse events up ancestor chain
@@ -173,7 +174,7 @@ Escape calls `unhoverLast()` which reverses both.
 | `help.ts` | Keyboard shortcuts popup |
 | `prompt.ts` | Reusable input prompt popup |
 | `sites.ts` | Per-site on/off list (`bs-disabled-sites`), shared by content + background |
-| `toast.ts` | Toast notifications |
+| `toast.ts` | Toast notifications — failures use `showErrorToast` (red, full text, 8 s); `showErrorPopup` for multi-line errors |
 | `clipboard.ts` | `writeText()` helper — uses `navigator.clipboard` when available, falls back to `execCommand('copy')` for HTTP pages |
 | `maps.csv` | All keybindings (single source of truth) |
 | `maps.d.ts` | TypeScript type for CSV import |

@@ -84,3 +84,11 @@
 .bs-cls-line.dim {
   opacity: 0.2;
 }
+
+/* hci / hco: first class only; after the first typed char non-matching badges hide, the rest show all classes */
+.bs-cls-more { color: #a6adc8; }
+#bs-vimium-hints .bs-cls-full { display: none; }
+#bs-vimium-hints.bs-hints-typed .bs-cls-short { display: none; }
+#bs-vimium-hints.bs-hints-typed .bs-cls-full { display: inline; }
+#bs-vimium-hints.bs-hints-typed .bs-cls-line.dim { display: none; }
+#bs-vimium-hints.bs-hints-typed .bs-cls-badge:not(:has(.bs-cls-line:not(.dim))) { display: none; }

@@ -68,6 +68,13 @@
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
 }
 
+#bs-vimium-toast.bs-vimium-toast-error {
+  background: #7f1d1d;
+  color: #fff;
+  border: 2px solid #ef4444;
+  font-weight: bold;
+}
+
 #bs-vimium-toast.bs-vimium-toast-visible {
   opacity: 1;
   transform: translateY(0);

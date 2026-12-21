@@ -1,5 +1,5 @@
 import { showChoice } from './choice'
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 
 const PLUGIN_SLUGS = ['fluent-smtp', 'fluentsmtp']
@@ -46,7 +46,7 @@ function step(): void {
     return
   }
   const del = rowLink('delete')
-  if (!del) { showToast(`${PLUGIN_NAME} not installed`, ''); return }
+  if (!del) { showErrorToast(`${PLUGIN_NAME} not installed`, ''); return }
   del.click()
 }
 

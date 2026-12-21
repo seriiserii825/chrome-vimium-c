@@ -1,10 +1,12 @@
-export function showToast(message: string, prefix = 'Copied: '): void {
+// isError: red background, full text, shown longer (8 s) so the reason can be read.
+export function showToast(message: string, prefix = 'Copied: ', isError = false): void {
   const existing = document.getElementById("bs-vimium-toast");
   if (existing) existing.remove();
 
   const toast = document.createElement("div");
   toast.id = "bs-vimium-toast";
-  const preview = message.length > 60 ? message.slice(0, 60) + "…" : message;
+  if (isError) toast.classList.add("bs-vimium-toast-error");
+  const preview = !isError && message.length > 60 ? message.slice(0, 60) + "…" : message;
   toast.textContent = `${prefix}${preview}`;
   document.documentElement.appendChild(toast);
 
@@ -15,7 +17,12 @@ export function showToast(message: string, prefix = 'Copied: '): void {
   setTimeout(() => {
     toast.classList.remove("bs-vimium-toast-visible");
     toast.addEventListener("transitionend", () => toast.remove(), { once: true });
-  }, 5000);
+  }, isError ? 8000 : 5000);
+}
+
+// Red toast for failures (see showToast).
+export function showErrorToast(message: string, prefix = ''): void {
+  showToast(message, prefix, true);
 }
 
 // Toast that stays until close() (or until another toast replaces it); for long operations.

@@ -1,4 +1,4 @@
-import { showToast } from "./toast";
+import { showErrorToast, showToast } from "./toast";
 
 const VELOCITY = 1500; // px/s while key held
 const SLOW_VELOCITY = 300; // px/s for slow scroll (J/K)
@@ -128,7 +128,7 @@ function writeScrollPos(): void {
     localStorage.setItem(SCROLL_POS_KEY, JSON.stringify({ x: window.scrollX, y: window.scrollY }));
     showToast(`Scroll position saved (${Math.round(window.scrollY)}px)`, "");
   } catch {
-    showToast("Can't save scroll position", "");
+    showErrorToast("Can't save scroll position", "");
   }
 }
 

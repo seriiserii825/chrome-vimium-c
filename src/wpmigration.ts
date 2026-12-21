@@ -1,5 +1,5 @@
 import { showChoice } from './choice'
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 import { markUpdateStep } from './updatesites'
 import { wpAdminUrl } from './wpphp'
 import { AIOWM_NAME as PLUGIN_NAME, AIOWM_PLUGIN as PLUGIN, checkAiowmVersion } from './wpaiowm'
@@ -35,7 +35,7 @@ function askToggle(): void {
   const deactivate = document.getElementById(`deactivate-${PLUGIN}`)
   const activate = document.getElementById(`activate-${PLUGIN}`)
   const link = deactivate ?? activate
-  if (!link) { showToast(`${PLUGIN_NAME} not installed`, ''); return }
+  if (!link) { showErrorToast(`${PLUGIN_NAME} not installed`, ''); return }
   const verb = deactivate ? 'Deactivate' : 'Activate'
   showChoice(`${PLUGIN_NAME} is ${deactivate ? 'ACTIVE' : 'INACTIVE'}. ${verb}?`, [
     { key: 'y', label: verb, run: () => {

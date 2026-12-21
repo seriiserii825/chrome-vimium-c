@@ -1,4 +1,4 @@
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 
 // Easy Updates Manager → Plugins tab: for the plugins the user ticked by hand,
@@ -26,7 +26,7 @@ function run(mode: Mode): void {
   const select = document.querySelector<HTMLSelectElement>('#bulk-action-selector-bottom')
     ?? document.querySelector<HTMLSelectElement>('select[name="action2"]')
   if (!select || !Array.from(select.options).some(o => o.value === m.action)) {
-    showToast(`Bulk action "${m.label}" not found`, '')
+    showErrorToast(`Bulk action "${m.label}" not found`, '')
     return
   }
   // The top selector wins in WP bulk handling unless it's -1.
@@ -38,7 +38,7 @@ function run(mode: Mode): void {
   const apply = select.parentElement?.querySelector<HTMLElement>(
     'input[type="submit"], button[type="submit"], input[type="button"], button',
   ) ?? document.querySelector<HTMLElement>('#doaction2')
-  if (!apply) { showToast('Apply button not found', ''); return }
+  if (!apply) { showErrorToast('Apply button not found', ''); return }
 
   showToast(`${m.label}: ${ticked} plugin(s)`, '')
   apply.click()

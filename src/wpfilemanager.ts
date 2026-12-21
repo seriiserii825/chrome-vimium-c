@@ -1,5 +1,5 @@
 import { showChoice } from './choice'
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 
 const PLUGIN = 'wp-file-manager'
@@ -71,7 +71,7 @@ function waitThenActivate(): void {
     const activate = activateNow()
     if (activate) { clickActivate(activate); return }
     if (Date.now() - started < INSTALL_WAIT_MS) { setTimeout(tick, 300); return }
-    showToast(`${PLUGIN_NAME} install timed out`, '')
+    showErrorToast(`${PLUGIN_NAME} install timed out`, '')
   }
   tick()
 }
@@ -136,7 +136,7 @@ function deleteStep(): void {
     return
   }
   const del = document.getElementById(`delete-${PLUGIN}`)
-  if (!del) { showToast(`${PLUGIN_NAME} not installed`, ''); return }
+  if (!del) { showErrorToast(`${PLUGIN_NAME} not installed`, ''); return }
   del.click()
 }
 

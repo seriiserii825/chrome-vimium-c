@@ -1,4 +1,4 @@
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 import { AIOWM_NAME, checkAiowmVersion } from './wpaiowm'
 
@@ -38,7 +38,7 @@ function waitForBackups(start: () => void): void {
   const until = Date.now() + WAIT_MS
   const tick = (): void => {
     if (getBackupNames().length > 0) { start(); return }
-    if (Date.now() > until) { showToast('no backups found', `${AIOWM_NAME}: `); return }
+    if (Date.now() > until) { showErrorToast('no backups found', `${AIOWM_NAME}: `); return }
     setTimeout(tick, 200)
   }
   tick()

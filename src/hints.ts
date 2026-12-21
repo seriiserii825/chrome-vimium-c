@@ -1,5 +1,5 @@
 import { getBackupNames, backupDownloadUrl, copyBackupLinkDone } from './wpbackuplink'
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 import { showImageInfo, getImageNames } from './imageinfo'
 import { writeText, readText } from './clipboard'
 import { getScrollableBlocks, setScrollTarget } from './scroll'
@@ -306,14 +306,14 @@ function setFieldValue(el: TextField, value: string): void {
 
 async function pasteIntoColumn(field: TextField): Promise<void> {
   let text: string
-  try { text = await readText() } catch { showToast('Clipboard read failed', ''); return }
+  try { text = await readText() } catch { showErrorToast('Clipboard read failed', ''); return }
   const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l)
   if (lines.length === 0) { showToast('Clipboard is empty', ''); return }
   // Start from the picked row so a partial column (e.g. rows 4..N) can be filled
   const column = getColumnInputs(field)
   const inputs = column.slice(Math.max(0, column.indexOf(field)))
   if (lines.length !== inputs.length) {
-    showToast(`Mismatch: ${lines.length} lines in clipboard, ${inputs.length} rows in column`, '')
+    showErrorToast(`Mismatch: ${lines.length} lines in clipboard, ${inputs.length} rows in column`, '')
     return
   }
   inputs.forEach((el, i) => setFieldValue(el, lines[i]))
@@ -743,6 +743,8 @@ export function typeHint(session: HintSession, key: string): 'continue' | 'done'
     entry.node.classList.toggle('dim', !ok)
     if (ok) visible++
   }
+  // hci / hco: hide non-matching badges, expand the rest (classnames.css)
+  session.container.classList.toggle('bs-hints-typed', typed.length > 0)
 
   return visible > 0 ? 'continue' : 'cancel'
 }
@@ -762,7 +764,7 @@ function copyImageViaExecCommand(imgEl: HTMLImageElement): boolean {
 
 async function copyImageToClipboard(imgEl: HTMLImageElement): Promise<void> {
   if (!navigator.clipboard?.write) {
-    showToast(copyImageViaExecCommand(imgEl) ? 'Image copied' : 'Copy failed')
+    { const ok = copyImageViaExecCommand(imgEl); showToast(ok ? 'Image copied' : 'Copy failed', 'Copied: ', !ok) }
     return
   }
   try {
@@ -783,7 +785,7 @@ async function copyImageToClipboard(imgEl: HTMLImageElement): Promise<void> {
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
     showToast('Image copied')
   } catch {
-    showToast(copyImageViaExecCommand(imgEl) ? 'Image copied' : 'Copy failed (CORS)')
+    { const ok = copyImageViaExecCommand(imgEl); showToast(ok ? 'Image copied' : 'Copy failed (CORS)', 'Copied: ', !ok) }
   }
 }
 
@@ -826,7 +828,7 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
   } else if (mode === 'oV') {
     const video = entry.el as HTMLVideoElement
     const src = video.currentSrc || video.src
-    if (!src || src.startsWith('blob:')) { showToast('No direct video source') }
+    if (!src || src.startsWith('blob:')) { showErrorToast('No direct video source') }
     else chrome.runtime.sendMessage({ type: 'navigateTo', url: src })
   } else if (mode === 'ci') {
     const el = entry.el as HTMLImageElement
@@ -863,7 +865,7 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
   } else if (mode === 'ygc' || mode === 'ygo') {
     const el = entry.el as HTMLInputElement | HTMLTextAreaElement
     const address = el.value.trim() || (el as HTMLInputElement).placeholder?.trim() || ''
-    if (!address) { showToast('Input is empty', ''); return }
+    if (!address) { showErrorToast('Input is empty', ''); return }
     const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
     if (mode === 'ygc') {
       writeText(url)
@@ -903,7 +905,7 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
           el.dispatchEvent(new Event('input', { bubbles: true }))
           try { el.setSelectionRange(el.value.length, el.value.length) } catch { /* unsupported input type */ }
         })
-        .catch(() => showToast('Clipboard read failed'))
+        .catch(() => showErrorToast('Clipboard read failed'))
     }
   } else if (mode === 'y') {
     const text = entry.el.innerText?.trim() || ''

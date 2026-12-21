@@ -21,6 +21,7 @@
 }
 
 #bs-choice-msg {
+  white-space: pre-line;
   margin-bottom: 6px;
   font-weight: 600;
 }

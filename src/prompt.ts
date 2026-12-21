@@ -1,8 +1,8 @@
 let backdrop: HTMLElement | null = null
 
 // `options`: numbered list shown under the input; the row whose 1-based number is typed is highlighted,
-// clicking a row confirms its number.
-export function showPrompt(label: string, initialValue: string, onConfirm: (value: string) => void, options: string[] = []): void {
+// clicking a row confirms its number. `upTo`: highlight every row from 1 to the typed number.
+export function showPrompt(label: string, initialValue: string, onConfirm: (value: string) => void, options: string[] = [], upTo = false): void {
   if (backdrop) return
 
   backdrop = document.createElement('div')
@@ -52,7 +52,7 @@ export function showPrompt(label: string, initialValue: string, onConfirm: (valu
     })
     const highlight = () => {
       const index = Number(input.value.trim()) - 1
-      rows.forEach((row, i) => row.classList.toggle('bs-active', i === index))
+      rows.forEach((row, i) => row.classList.toggle('bs-active', upTo ? i <= index : i === index))
       rows[index]?.scrollIntoView({ block: 'nearest' })
     }
     input.addEventListener('input', highlight)

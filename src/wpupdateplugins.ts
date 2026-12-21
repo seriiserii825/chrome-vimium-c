@@ -19,8 +19,8 @@ function isUpdateCorePage(): boolean {
   return /\/wp-admin\/update-core\.php$/.test(location.pathname)
 }
 
-function notify(message: string): void {
-  showToast(message, '')
+function notify(message: string, isError = false): void {
+  showToast(message, '', isError)
   chrome.runtime.sendMessage({ type: 'notify', message, payload: { title: `WP plugins · ${location.host}` } }).catch(() => {})
 }
 
@@ -77,7 +77,7 @@ function update(): void {
     if (names.length) {
       const out = names.join(', ')
       // Copy before submitting: the navigation would cut the clipboard write short.
-      await copy(out).then(() => notify(`Copied: ${out}`), () => notify(`Could not copy: ${out}`))
+      await copy(out).then(() => notify(`Copied: ${out}`), () => notify(`Could not copy: ${out}`, true))
     }
     button.scrollIntoView({ block: 'center' })
     showToast(`Updating ${boxes.length} plugin(s)…`, '')
@@ -104,7 +104,7 @@ function goToPluginsWhenDone(): void {
     fired = true
     const doc = iframe.contentDocument
     if (doc?.querySelector('.error, .notice-error')) {
-      notify('Plugin updates finished with errors — staying on this page')
+      notify('Plugin updates finished with errors — staying on this page', true)
       return
     }
     notify('Plugin updates done → Plugins page')

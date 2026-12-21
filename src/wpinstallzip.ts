@@ -1,4 +1,4 @@
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 import { WP_SECURITY_PHP, checkWpSecurityInstalled } from './wpsecurity'
 import { AIOWM_VERSION, AIOWM_ZIP, checkAiowmVersion } from './wpaiowm'
@@ -76,7 +76,7 @@ async function uploadStep(input: HTMLInputElement, path: string): Promise<void> 
   try {
     file = await readZip(path)
   } catch (e) {
-    showToast(`Plugin zip: ${(e as Error).message}`, '')
+    showErrorToast(`Plugin zip: ${(e as Error).message}`, '')
     return
   }
   const transfer = new DataTransfer()
@@ -84,7 +84,7 @@ async function uploadStep(input: HTMLInputElement, path: string): Promise<void> 
   input.files = transfer.files
   input.dispatchEvent(new Event('change', { bubbles: true }))
   const form = input.form
-  if (!form) { showToast('Upload form not found', ''); return }
+  if (!form) { showErrorToast('Upload form not found', ''); return }
   save('activate', path)
   showToast(`Uploading ${file.name}…`, '')
   form.submit()
@@ -101,7 +101,7 @@ function activateStep(path: string): void {
     return
   }
   const activate = document.querySelector<HTMLAnchorElement>('.wrap a[href*="action=activate"]')
-  if (!activate) { showToast('Plugin uploaded, but no Activate link found', ''); return }
+  if (!activate) { showErrorToast('Plugin uploaded, but no Activate link found', ''); return }
   save('done', path)
   showToast('Activating plugin…', '')
   activate.click()
@@ -122,7 +122,7 @@ export function resumeWpZipPlugin(): void {
   if (step === 'upload' && isPage('plugin-install.php')) {
     const input = zipInput()
     if (input) void uploadStep(input, path)
-    else showToast('Upload form not found', '')
+    else showErrorToast('Upload form not found', '')
   } else if (step === 'activate' && isPage('update.php')) {
     activateStep(path)
   } else if (step === 'done' && isPage('plugins.php')) {

@@ -1,5 +1,5 @@
 import { fuzzyScore } from './historysearch'
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 
 // Same shape as the Quick Tabs Project extension export, so JSON files move
 // between the two in both directions.
@@ -598,7 +598,7 @@ async function commitAddUrl(): Promise<void> {
   if (!mode.url) {
     const url = normalizeUrl(input!.value)
     if (!url) {
-      showToast('Not a URL', '')
+      showErrorToast('Not a URL', '')
       return
     }
     mode = { ...mode, url }
@@ -678,7 +678,7 @@ function backupProjects(): void {
       return
     }
     if (!res?.ok) {
-      showToast(res?.error ?? 'unknown error', 'Backup failed: ')
+      showErrorToast(res?.error ?? 'unknown error', 'Backup failed: ')
       return
     }
     const pullNote = res.pullError ? ` (pull failed: ${res.pullError})` : ''
@@ -691,7 +691,7 @@ function backupProjects(): void {
     try {
       remote = parseProjects(res.projects)
     } catch {
-      showToast('Invalid projects.json in backup', '')
+      showErrorToast('Invalid projects.json in backup', '')
       return
     }
     askChoice(`Backup in git has changes from another machine (${plural(countDiffering(remote), 'project')} differ)`, [
@@ -748,13 +748,13 @@ function onBackupResult(res: { ok?: boolean; noHost?: boolean; error?: string; p
     downloadProjects()
     void clearDirty()
   } else if (!res?.ok) {
-    showToast(res?.error ?? 'unknown error', 'Backup failed: ')
+    showErrorToast(res?.error ?? 'unknown error', 'Backup failed: ')
   } else {
     void setSynced(res.head)
     const pullNote = res.pullError ? ` (pull failed: ${res.pullError})` : ''
     // Stays dirty when the push failed, so the next Ctrl+E retries it.
     if (res.pushError) {
-      showToast(`${res.pushError}${pullNote}`, 'Committed, push failed: ')
+      showErrorToast(`${res.pushError}${pullNote}`, 'Committed, push failed: ')
       return
     }
     void clearDirty()
@@ -806,7 +806,7 @@ function importProjects(): void {
       try {
         incoming = parseProjects(JSON.parse(reader.result as string))
       } catch {
-        showToast('Invalid JSON file', '')
+        showErrorToast('Invalid JSON file', '')
         return
       }
       if (incoming.length === 0) {
@@ -840,7 +840,7 @@ function restoreProjects(): void {
   showToast('Loading backup…', '')
   chrome.runtime.sendMessage({ type: 'restoreProjects' }, (res) => {
     if (!res?.ok) {
-      showToast(res?.error ?? 'unknown error', 'Import failed: ')
+      showErrorToast(res?.error ?? 'unknown error', 'Import failed: ')
       return
     }
     if (res.upToDate) {
@@ -852,7 +852,7 @@ function restoreProjects(): void {
     try {
       incoming = parseProjects(res.projects)
     } catch {
-      showToast('Invalid projects.json in backup', '')
+      showErrorToast('Invalid projects.json in backup', '')
       return
     }
     if (incoming.length === 0) {

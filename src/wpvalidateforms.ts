@@ -1,4 +1,4 @@
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 
 // Contact Form 7 → "Validate configuration": open the validate page and press
@@ -29,7 +29,7 @@ function validate(): void {
     const submit = findSubmit()
     if (!submit) {
       if (Date.now() - started < WAIT_MS) { setTimeout(tick, 200); return }
-      showToast('CF7 validate button not found', '')
+      showErrorToast('CF7 validate button not found', '')
       return
     }
     submit.scrollIntoView({ block: 'center' })

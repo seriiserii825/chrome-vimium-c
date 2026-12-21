@@ -1,4 +1,4 @@
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 import { showPrompt } from './prompt'
 import { writeText } from './clipboard'
 import { wpAdminUrl } from './wpphp'
@@ -54,7 +54,7 @@ function askIndex(): void {
   showPrompt(`Form index (1–${links.length})`, '1', (value) => {
     const index = Number(value)
     const link = Number.isInteger(index) ? links[index - 1] : undefined
-    if (!link) { showToast(`No form #${value}`, ''); return }
+    if (!link) { showErrorToast(`No form #${value}`, ''); return }
     save('edit')
     location.href = link.href
   }, names)
@@ -75,10 +75,10 @@ function replaceRecipient(): void {
           return null
         },
         (input) => { void swap(input) },
-        () => showToast('CF7 Mail tab did not open (recipient field hidden or missing)', ''),
+        () => showErrorToast('CF7 Mail tab did not open (recipient field hidden or missing)', ''),
       )
     },
-    () => showToast('CF7 Mail tab not found', ''),
+    () => showErrorToast('CF7 Mail tab not found', ''),
   )
 }
 
@@ -92,7 +92,7 @@ async function swap(input: HTMLInputElement): Promise<void> {
   input.scrollIntoView({ block: 'center' })
   const submit = input.form?.querySelector<HTMLButtonElement>('button[type="submit"][name="wpcf7-save"]')
     ?? document.querySelector<HTMLButtonElement>('button[type="submit"][name="wpcf7-save"]')
-  showToast(`${copied ? 'Copied' : 'Could not copy'}: ${old} → recipient set to ${MY_EMAIL}${submit ? ', saving…' : ' (save button not found)'}`, '')
+  showToast(`${copied ? 'Copied' : 'Could not copy'}: ${old} → recipient set to ${MY_EMAIL}${submit ? ', saving…' : ' (save button not found)'}`, '', !copied || !submit)
   submit?.click()
 }
 

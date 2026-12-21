@@ -5,6 +5,8 @@ import { showToast } from './toast'
 const CLASS_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:__[a-z0-9]+(?:-[a-z0-9]+)*)?(?:--[a-z0-9]+(?:-[a-z0-9]+)*)?$/
 const MAX_ELEMENTS = 1500
 const SAME_POS_PX = 3
+const MIN_HINT_PX = 24
+const SHORT_CLASS_CHARS = 18
 
 let overlay: HTMLElement | null = null
 let tooltip: HTMLElement | null = null
@@ -38,6 +40,8 @@ function collect(viewportOnly = false, max = MAX_ELEMENTS): Item[] {
     const rect = el.getBoundingClientRect()
     if (rect.width < 1 || rect.height < 1) continue
     if (viewportOnly && (rect.bottom <= 0 || rect.right <= 0 || rect.top >= innerHeight || rect.left >= innerWidth)) continue
+    // Hints: icons and other tiny boxes only add clutter
+    if (viewportOnly && rect.width < MIN_HINT_PX && rect.height < MIN_HINT_PX) continue
     if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: viewportOnly })) continue
     items.push(viewportOnly
       ? { el, classes, top: Math.max(0, rect.top), left: Math.max(0, rect.left) }
@@ -194,7 +198,21 @@ export function buildClassHints(
     hint.className = 'bs-cls-hint'
     hint.textContent = label
     line.appendChild(hint)
-    appendClasses(line, item.classes)
+    // Short form (first class) until a label char is typed, then the matching lines show all classes
+    const short = document.createElement('span')
+    short.className = 'bs-cls-short'
+    const first = item.classes[0]
+    short.appendChild(classSpan(first.length > SHORT_CLASS_CHARS ? first.slice(0, SHORT_CLASS_CHARS - 1) + '…' : first))
+    if (item.classes.length > 1) {
+      const more = document.createElement('span')
+      more.className = 'bs-cls-more'
+      more.textContent = ` +${item.classes.length - 1}`
+      short.appendChild(more)
+    }
+    const full = document.createElement('span')
+    full.className = 'bs-cls-full'
+    appendClasses(full, item.classes)
+    line.append(short, full)
     entries.push({ el: item.el as HTMLElement, label, node: line })
     return line
   })

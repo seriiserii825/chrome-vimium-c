@@ -253,6 +253,23 @@ chrome.runtime.onMessage.addListener((msg: { type: string; url?: string; urls?: 
     return;
   }
 
+  // `wamdb`: the All-in-One WP Migration secret key from the page's own JS (window.ai1wm_*).
+  if (type === "aiowmSecretKey" && _sender.tab?.id !== undefined) {
+    chrome.scripting.executeScript({
+      target: { tabId: _sender.tab.id, frameIds: [_sender.frameId ?? 0] },
+      world: 'MAIN',
+      func: () => {
+        const w = window as unknown as Record<string, { secret_key?: string } | undefined>;
+        for (const name of ['ai1wm_backups', 'ai1wm_import', 'ai1wm_export']) {
+          const key = w[name]?.secret_key;
+          if (typeof key === 'string' && key) return key;
+        }
+        return null;
+      },
+    }).then(r => sendResponse(r?.[0]?.result ?? null), () => sendResponse(null));
+    return true;
+  }
+
   if (type === "getYoutubeQualities") {
     (async () => {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

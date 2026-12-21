@@ -1,4 +1,4 @@
-import { showToast } from './toast'
+import { showErrorToast } from './toast'
 import { wpAdminUrl } from './wpphp'
 
 // All-in-One WP Migration: every action on it (`wab`, `wat`, `wami`) works only with this version.
@@ -33,13 +33,13 @@ export async function checkAiowmVersion(): Promise<boolean> {
   try {
     doc = await pluginsPage()
   } catch (e) {
-    showToast(`can't read plugins.php (${(e as Error).message})`, `${AIOWM_NAME}: `)
+    showErrorToast(`can't read plugins.php (${(e as Error).message})`, `${AIOWM_NAME}: `)
     return false
   }
   const version = installedVersion(doc)
-  if (version === undefined) { showToast('not installed', `${AIOWM_NAME}: `); return false }
+  if (version === undefined) { showErrorToast('not installed', `${AIOWM_NAME}: `); return false }
   if (version !== AIOWM_VERSION) {
-    showToast(`version ${version ?? '?'} ≠ ${AIOWM_VERSION}`, `✗ ${AIOWM_NAME}: `)
+    showErrorToast(`version ${version ?? '?'} ≠ ${AIOWM_VERSION}`, `✗ ${AIOWM_NAME}: `)
     return false
   }
   return true

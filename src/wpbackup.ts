@@ -1,4 +1,4 @@
-import { showToast } from './toast'
+import { showErrorToast, showToast } from './toast'
 import { showChoice } from './choice'
 import { wpAdminUrl } from './wpphp'
 import { AIOWM_NAME as PLUGIN_NAME, AIOWM_PLUGIN as PLUGIN, checkAiowmVersion } from './wpaiowm'
@@ -75,7 +75,7 @@ function askOnDone(manual: () => void): void {
 function exportToFile(activated: boolean, manual: () => void): void {
   const file = document.getElementById('ai1wm-export-file')
   if (!file) {
-    if (activated) { showToast(`${PLUGIN_NAME} export not found`, ''); return }
+    if (activated) { showErrorToast(`${PLUGIN_NAME} export not found`, ''); return }
     showToast(`${PLUGIN_NAME} inactive — activating…`, '')
     goTo('plugins.php', { step: 'activate' })
     return
@@ -96,7 +96,7 @@ function activate(): void {
     goTo('admin.php?page=ai1wm_export', { step: 'export', activated: true })
     return
   }
-  showToast(`${PLUGIN_NAME} not installed`, '')
+  showErrorToast(`${PLUGIN_NAME} not installed`, '')
 }
 
 // false = the version check failed, nothing was started.

@@ -1,6 +1,6 @@
 import { showChoice } from './choice'
 import { showPrompt } from './prompt'
-import { showToast } from './toast'
+import { showErrorToast } from './toast'
 
 const STORAGE_KEY = 'bs-timecodes'
 const MAX_PER_VIDEO = 30
@@ -542,7 +542,7 @@ export function goToTime(): void {
   showPrompt('Go to time (h,m,s)', '', (value) => {
     const parts = value.split(',').map(p => p.trim())
     if (parts.length > 3 || parts.some(p => !/^\d+$/.test(p))) {
-      showToast(value, 'Invalid time: ')
+      showErrorToast(value, 'Invalid time: ')
       return
     }
     const [s = 0, m = 0, h = 0] = parts.reverse().map(Number)
@@ -748,11 +748,11 @@ function importTimecodesFile(): void {
     reader.onload = () => {
       try {
         const incoming = parseEntries(JSON.parse(reader.result as string))
-        if (incoming.length === 0) { showToastLocal('No valid entries found', ''); return }
+        if (incoming.length === 0) { showToastLocal('No valid entries found', '', true); return }
         const added = mergeKeepLocal(incoming)
         showToastLocal(`${plural(added, 'new timecode')} imported`, '')
       } catch {
-        showToastLocal('Invalid JSON file', '')
+        showToastLocal('Invalid JSON file', '', true)
       }
     }
     reader.readAsText(file)
@@ -867,16 +867,17 @@ function showReachedPopup(entry: TimecodeEntry, video: HTMLVideoElement): void {
 
 // ---
 
-function showToastLocal(message: string, prefix: string): void {
+function showToastLocal(message: string, prefix: string, isError = /failed/i.test(prefix)): void {
   const existing = document.getElementById('bs-vimium-toast')
   if (existing) existing.remove()
   const toast = document.createElement('div')
   toast.id = 'bs-vimium-toast'
+  if (isError) toast.classList.add('bs-vimium-toast-error')
   toast.textContent = prefix + message
   document.documentElement.appendChild(toast)
   requestAnimationFrame(() => { toast.classList.add('bs-vimium-toast-visible') })
   setTimeout(() => {
     toast.classList.remove('bs-vimium-toast-visible')
     toast.addEventListener('transitionend', () => toast.remove(), { once: true })
-  }, /failed/i.test(prefix) ? 8000 : 2500) // errors stay long enough to read
+  }, isError ? 8000 : 2500) // errors stay long enough to read
 }

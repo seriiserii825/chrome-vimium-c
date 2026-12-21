@@ -42,7 +42,7 @@ import { showFind, hideFind, isFindVisible } from "./findinpage";
 import { showProjects, isProjectsVisible } from "./projects";
 import { applyBestQuality } from "./videoquality";
 import { physicalKey } from "./keycode";
-import { showProgressToast, showToast } from "./toast";
+import { showProgressToast, showErrorToast, showToast } from "./toast";
 import { showWpPhp, hideWpPhp, isWpPhpVisible, wpAdminUrl } from "./wpphp";
 import { showWpCache, hideWpCache, refreshWpCache, isWpCacheVisible } from "./wpcache";
 import { showWpSmtp, hideWpSmtp, isWpSmtpVisible, installFromWpSmtp } from "./wpsmtp";
@@ -53,6 +53,7 @@ import { installWpSecurity, WP_SECURITY_PHP } from "./wpsecurity";
 import { installWpZipPlugin, resumeWpZipPlugin, ATF_EMAIL_ZIP, AIOWM_ZIP } from "./wpinstallzip";
 import { makeWpBackup, resumeWpBackup } from "./wpbackup";
 import { copyWpBackupLink, resumeWpBackupLink } from "./wpbackuplink";
+import { deleteOldWpBackups, resumeWpBackupDelete } from "./wpbackupdelete";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
 import { fillDigitalPlugins, fillDigitalWp } from "./digital";
 import { blockWpLoginUpdates, enableWpLoginUpdates } from "./wpblockupdates";
@@ -105,6 +106,7 @@ type Action =
   | "installWpMigrationZip"
   | "makeWpBackup"
   | "copyWpBackupLink"
+  | "deleteOldWpBackups"
   | "goFluentSmtp"
   | "goWpUpdatesPlugins"
   | "deleteFluentSmtp"
@@ -318,11 +320,11 @@ async function openClipboardUrl(): Promise<void> {
   try {
     text = await readText();
   } catch {
-    showToast("Can't read clipboard", "");
+    showErrorToast("Can't read clipboard", "");
     return;
   }
   const url = clipboardUrl(text);
-  if (!url) { showToast("Clipboard is not a URL", ""); return; }
+  if (!url) { showErrorToast("Clipboard is not a URL", ""); return; }
   chrome.runtime.sendMessage({ type: "navigateTo", url });
 }
 
@@ -424,7 +426,7 @@ async function goAdminLogin(showProgress = false): Promise<void> {
 // login page is opened with redirect_to=<editor>: after sign-in WordPress lands on the editor.
 async function goWpPostEdit(): Promise<void> {
   const postId = extractWpPostId();
-  if (!postId) { showToast("WP post id not found", ""); return; }
+  if (!postId) { showErrorToast("WP post id not found", ""); return; }
   const editUrl = wpAdminUrl(document, window.location.href, `post.php?post=${postId}&action=edit`).href;
   showToast("Checking WP login…", "");
   let loggedIn = false;
@@ -446,7 +448,7 @@ async function goWpPostEdit(): Promise<void> {
 
 function startMenuScreenshots(mode: "desktop" | "mobile"): void {
   const urls = getMainMenuUrls();
-  if (urls.length === 0) { showToast("No main menu links found (main-menu / js-main-menu)", ""); return; }
+  if (urls.length === 0) { showErrorToast("No main menu links found (main-menu / js-main-menu)", ""); return; }
   chrome.runtime.sendMessage({ type: "menuScreenshots", urls, mode });
 }
 
@@ -631,7 +633,7 @@ const actions: Record<Action, () => unknown> = {
     const urlId = extractPostIdFromUrl();
     if (urlId) { writeText(urlId); showToast(urlId); return; }
 
-    showToast("Not found in body class; not found in URL", "");
+    showErrorToast("Not found in body class; not found in URL", "");
   },
   prevTab:      () => { chrome.runtime.sendMessage({ type: "prevTab" }) },
   nextTab:      () => { chrome.runtime.sendMessage({ type: "nextTab" }) },
@@ -678,7 +680,7 @@ const actions: Record<Action, () => unknown> = {
   deleteFluentSmtp: () => { deleteFluentSmtp(); },
   copyWpThemeName: () => {
     const theme = extractWpThemeName();
-    if (!theme) { showToast("WP theme not found", ""); return; }
+    if (!theme) { showErrorToast("WP theme not found", ""); return; }
     writeText(theme);
     showToast(theme);
   },
@@ -690,6 +692,7 @@ const actions: Record<Action, () => unknown> = {
   installWpMigrationZip: () => { installWpZipPlugin(AIOWM_ZIP); },
   makeWpBackup: () => makeWpBackup(() => void copyWpBackupLink(startBackupLinkHints)),
   copyWpBackupLink: () => copyWpBackupLink(startBackupLinkHints),
+  deleteOldWpBackups: () => deleteOldWpBackups(),
   findInAccess: () => { void findInAccess(); },
   fillDigitalPlugins: () => { void fillDigitalPlugins(); },
   fillDigitalWp: () => { void fillDigitalWp(); },
@@ -715,8 +718,8 @@ const actions: Record<Action, () => unknown> = {
   showLinkHrefs: () => { showLinkHrefs(); },
   fullScreenshot: () => {
     chrome.runtime.sendMessage({ type: "fullScreenshot" }, (res?: { ok: boolean; file?: string; truncated?: boolean; error?: string }) => {
-      if (chrome.runtime.lastError || !res) { showToast("no response", "Screenshot failed: "); return; }
-      if (!res.ok) { showToast(res.error ?? "unknown error", "Screenshot failed: "); return; }
+      if (chrome.runtime.lastError || !res) { showErrorToast("no response", "Screenshot failed: "); return; }
+      if (!res.ok) { showErrorToast(res.error ?? "unknown error", "Screenshot failed: "); return; }
       showToast(res.file ?? "", res.truncated ? "Saved (cut at 32000px): " : "Saved: ");
     });
   },
@@ -772,7 +775,7 @@ const actions: Record<Action, () => unknown> = {
   openVideoNewTab: () => { session = beginHints("oV"); },
   yankVideoUrl: () => {
     const id = new URLSearchParams(window.location.search).get("v");
-    if (!id) { showToast("No YouTube video ID in URL"); return; }
+    if (!id) { showErrorToast("No YouTube video ID in URL"); return; }
     const url = `https://www.youtube.com/watch?v=${id}`;
     writeText(url);
     showToast(url);
@@ -1188,6 +1191,7 @@ resumeWpMigration();
 resumeFluentSmtpDelete();
 resumeWpBackup(() => void copyWpBackupLink(startBackupLinkHints));
 resumeWpBackupLink(startBackupLinkHints);
+resumeWpBackupDelete();
 resumeWpNewPlugin();
 resumeWpZipPlugin();
 resumeAccessSearch();
