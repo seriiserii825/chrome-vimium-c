@@ -31,3 +31,40 @@ export function showProgressToast(text: string): { update: (text: string) => voi
     close: () => toast.remove(),
   };
 }
+
+// Red popup for failures: stays until × / Escape / click, so the reason can be read.
+export function showErrorPopup(title: string, details: string[] = []): void {
+  document.getElementById("bs-vimium-error")?.remove();
+  const box = document.createElement("div");
+  box.id = "bs-vimium-error";
+  const head = document.createElement("div");
+  head.className = "bs-vimium-error-title";
+  head.textContent = title;
+  const close = document.createElement("button");
+  close.className = "bs-vimium-error-close";
+  close.textContent = "×";
+  head.appendChild(close);
+  box.appendChild(head);
+  if (details.length) {
+    const list = document.createElement("ul");
+    for (const d of details) {
+      const li = document.createElement("li");
+      li.textContent = d;
+      list.appendChild(li);
+    }
+    box.appendChild(list);
+  }
+  const remove = (): void => {
+    box.remove();
+    document.removeEventListener("keydown", onKey, true);
+  };
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopPropagation();
+    remove();
+  };
+  close.addEventListener("click", remove);
+  document.addEventListener("keydown", onKey, true);
+  document.documentElement.appendChild(box);
+}

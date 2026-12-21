@@ -73,6 +73,45 @@
   transform: translateY(0);
 }
 
+#bs-vimium-error {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2147483647;
+  max-width: min(560px, calc(100vw - 40px));
+  background: #450a0a;
+  color: #fee2e2;
+  border: 2px solid #ef4444;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: 13px/1.45 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+#bs-vimium-error .bs-vimium-error-title {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-weight: bold;
+  color: #fff;
+}
+
+#bs-vimium-error .bs-vimium-error-close {
+  all: unset;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  color: #fca5a5;
+}
+
+#bs-vimium-error ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
 a.bs-clicked-link,
 a.bs-clicked-link * {
   color: #22c55e !important;
