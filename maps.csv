@@ -85,6 +85,7 @@ gd,goDownloads,Go to downloads,url
 dc,deleteCookiesRefresh,Delete cookies for domain and refresh,url
 wap,goWpAdmin,Open WP admin edit page in new tab (left of current),wordpress
 wab,makeWpBackup,WordPress: make All-in-One WP Migration backup (activates plugin if needed),wordpress
+wamcdl,copyWpBackupLink,All-in-One WP Migration: backups page → hints on backups → copy download link,wordpress
 wat,toggleWpMigration,Toggle All-in-One WP Migration plugin,wordpress
 wua,updateWpPlugins,WordPress: copy plugin names to update (Updates page table) then select all → Update plugins,wordpress
 wwu,updateWpCore,WordPress: Updates page → confirm y/n → "Update to version X" (core update),wordpress

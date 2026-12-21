@@ -1,3 +1,4 @@
+import { getBackupNames, backupDownloadUrl, copyBackupLinkDone } from './wpbackuplink'
 import { showToast } from './toast'
 import { showImageInfo, getImageNames } from './imageinfo'
 import { writeText, readText } from './clipboard'
@@ -114,7 +115,7 @@ export function generateLabels(n: number): string[] {
   return labels
 }
 
-export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs' | 'yh' | 'cf' | 'sl' | 'inc' | 'inmc'
+export type HintMode = 'f' | 'F' | 'y' | 'yl' | 'yi' | 'ym' | 'ymi' | 'yml' | 'ydv' | 'ydl' | 'om' | 'ymf' | 'mc' | 'h' | 'di' | 'ci' | 'cs' | 'oI' | 'oV' | 'ii' | 'ip' | 'in' | 'ib' | 'ctc' | 'ctmc' | 'ie' | 'ic' | 'is' | 'pi' | 'ptc' | 'c' | 'ygc' | 'ygo' | 'hci' | 'hco' | 'sb' | 'bs' | 'yh' | 'cf' | 'wb' | 'sl' | 'inc' | 'inmc'
 
 export interface HintEntry {
   el: HTMLElement
@@ -510,6 +511,7 @@ export function beginHints(mode: HintMode, count = 1): HintSession | null {
         'input[name]:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="image"]), textarea[name]'
       )).filter(el => el.name.trim() !== '' && isVisible(el))
     : mode === 'cf' ? getCf7Forms()
+    : mode === 'wb' ? getBackupNames()
     : (mode === 'ctc' || mode === 'ctmc') ? getTableColumns()
     : mode === 'ymf' ? getCheckboxesAndRadios()
     : mode === 'mc' ? getClickable()
@@ -834,6 +836,10 @@ function activate(entry: HintEntry, mode: HintMode, count = 1): void {
     const code = new XMLSerializer().serializeToString(svg)
     writeText(code)
     showToast('SVG copied')
+  } else if (mode === 'wb') {
+    const url = backupDownloadUrl(entry.el)
+    writeText(url)
+    copyBackupLinkDone(url)
   } else if (mode === 'cf') {
     const id = cf7FormId(entry.el as HTMLFormElement)
     writeText(id)

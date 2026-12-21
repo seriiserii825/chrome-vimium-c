@@ -52,6 +52,7 @@ import { uploadWpPlugin, resumeWpNewPlugin } from "./wpnewplugin";
 import { installWpSecurity, WP_SECURITY_PHP } from "./wpsecurity";
 import { installWpZipPlugin, resumeWpZipPlugin, ATF_EMAIL_ZIP, AIOWM_ZIP } from "./wpinstallzip";
 import { makeWpBackup, resumeWpBackup } from "./wpbackup";
+import { copyWpBackupLink, resumeWpBackupLink } from "./wpbackuplink";
 import { findInAccess, resumeAccessSearch } from "./accesssearch";
 import { fillDigitalPlugins, fillDigitalWp } from "./digital";
 import { blockWpLoginUpdates, enableWpLoginUpdates } from "./wpblockupdates";
@@ -103,6 +104,7 @@ type Action =
   | "installWpSecurity"
   | "installWpMigrationZip"
   | "makeWpBackup"
+  | "copyWpBackupLink"
   | "goFluentSmtp"
   | "goWpUpdatesPlugins"
   | "deleteFluentSmtp"
@@ -449,6 +451,13 @@ function startMenuScreenshots(mode: "desktop" | "mobile"): void {
 }
 
 // A result of false (or a promise of it) means the action did not start (see runAction).
+// `wamcdl`: hints on the All-in-One WP Migration backups (after the page is ready).
+function startBackupLinkHints(): void {
+  if (session) endHints(session);
+  session = beginHints("wb");
+  if (!session) showToast("No backups", "");
+}
+
 const actions: Record<Action, () => unknown> = {
   followLink: () => {
     session = beginHints("f", currentCount);
@@ -680,6 +689,7 @@ const actions: Record<Action, () => unknown> = {
   },
   installWpMigrationZip: () => { installWpZipPlugin(AIOWM_ZIP); },
   makeWpBackup: () => makeWpBackup(),
+  copyWpBackupLink: () => copyWpBackupLink(startBackupLinkHints),
   findInAccess: () => { void findInAccess(); },
   fillDigitalPlugins: () => { void fillDigitalPlugins(); },
   fillDigitalWp: () => { void fillDigitalWp(); },
@@ -1177,6 +1187,7 @@ initUpdateSites((action) => runAction(action as Action));
 resumeWpMigration();
 resumeFluentSmtpDelete();
 resumeWpBackup();
+resumeWpBackupLink(startBackupLinkHints);
 resumeWpNewPlugin();
 resumeWpZipPlugin();
 resumeAccessSearch();
