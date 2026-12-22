@@ -84,7 +84,7 @@ function toRgba(value: string): number[] | null {
 }
 
 // null = not a color ("none", url(...)) or fully transparent
-function parseColor(value: string): Color | null {
+export function parseColor(value: string): Color | null {
   const cached = parseCache.get(value)
   if (cached !== undefined) return cached
   const rgba = toRgba(value)

@@ -35,6 +35,7 @@ import { showSeoRelLinks, showSeoBlankLinks, hideSeoRelLinks, isSeoRelLinksVisib
 import { showFontList, hideFontList, isFontListVisible } from "./fontlist";
 import { showColorList, isColorListVisible } from "./colorlist";
 import { startColorPick, stopColorPick, isColorPickActive } from "./colorpick";
+import { startTextStylePick } from "./textstyles";
 import { downloadFavicon } from "./favicon";
 import { getMainMenuUrls } from "./mainmenu";
 import { showClassNames, hideClassNames, isClassNamesVisible } from "./classnames";
@@ -201,6 +202,7 @@ type Action =
   | "showFonts"
   | "showColors"
   | "pickColor"
+  | "copyTextStyles"
   | "showClassNames"
   | "showLinkHref"
   | "showLinkHrefs"
@@ -722,6 +724,7 @@ const actions: Record<Action, () => unknown> = {
   showFonts: () => { showFontList(); },
   showColors: () => { showColorList(startColorPick); },
   pickColor: () => { startColorPick(); },
+  copyTextStyles: () => { startTextStylePick(); },
   showClassNames: () => { showClassNames(); },
   showCf7Ids: () => { showCf7Ids(); },
   showLinkHref:  () => { hideLinkHrefs(); session = beginHints("sl"); if (!session) showToast("No links", ""); },

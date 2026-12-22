@@ -148,6 +148,7 @@ bs,blockSize,Show block size (hint),dev
 Sfnt,showFonts,Show fonts used on the page,dev
 Sco,showColors,Show colors used / not used on the page (search; Enter copies hex),dev
 Scp,pickColor,Pick an element: click shows its colors with copy buttons,dev
+Scf,copyTextStyles,Pick an element: click copies its text CSS (family / size / weight / style / line-height / letter-spacing / text-transform / color),dev
 Scl,showClassNames,Show class names (BEM / kebab-case) near blocks,dev
 Sl,showLinkHref,Show full link URL (hint),dev
 Su,showLinkHrefs,Show all link URLs (near every <a>),dev

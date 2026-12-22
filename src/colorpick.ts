@@ -5,9 +5,14 @@ import { showErrorToast, showToast } from './toast'
 
 // Scp — pick mode: the element under the mouse is outlined, a click shows a tooltip with its
 // colors and a Copy button for each. The page doesn't get the clicks. Escape / q stops.
+// The pick mode itself (startPick) is shared with Scf (textstyles.ts).
+
+// Fills the tooltip for the clicked element
+type FillTooltip = (tooltip: HTMLElement, el: StyledElement) => void
 
 let outline: HTMLElement | null = null
 let tooltip: HTMLElement | null = null
+let fillTooltip: FillTooltip = fillColors
 
 const BLOCKED = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'dblclick', 'auxclick'] as const
 
@@ -74,11 +79,7 @@ function addRow(parent: HTMLElement, role: string, color: Color): void {
   parent.appendChild(row)
 }
 
-function showTooltip(el: StyledElement, x: number, y: number): void {
-  tooltip?.remove()
-  tooltip = document.createElement('div')
-  tooltip.id = 'bs-colorpick-tooltip'
-
+function fillColors(tooltip: HTMLElement, el: StyledElement): void {
   // One row per color: "text, border"
   const byHex = new Map<string, { color: Color; roles: string[] }>()
   const add = (role: string, color: Color): void => {
@@ -100,15 +101,22 @@ function showTooltip(el: StyledElement, x: number, y: number): void {
     empty.textContent = 'No colors on this element'
     tooltip.appendChild(empty)
   }
+}
 
+function showTooltip(el: StyledElement, x: number, y: number): void {
+  tooltip?.remove()
+  tooltip = document.createElement('div')
+  tooltip.id = 'bs-colorpick-tooltip'
+  fillTooltip(tooltip, el)
   document.documentElement.appendChild(tooltip)
   const { width, height } = tooltip.getBoundingClientRect()
   tooltip.style.left = `${Math.max(8, Math.min(x + 12, window.innerWidth - width - 8))}px`
   tooltip.style.top = `${Math.max(8, Math.min(y + 12, window.innerHeight - height - 8))}px`
 }
 
-export function startColorPick(): void {
-  if (outline) return
+export function startPick(message: string, fill: FillTooltip): void {
+  stopColorPick()
+  fillTooltip = fill
   outline = document.createElement('div')
   outline.id = 'bs-colorpick-outline'
   document.documentElement.appendChild(outline)
@@ -116,7 +124,11 @@ export function startColorPick(): void {
   window.addEventListener('click', onClick, true)
   window.addEventListener('scroll', onScroll, true)
   for (const type of BLOCKED) window.addEventListener(type, block, true)
-  showToast('Click an element to see its colors · Esc to stop', '')
+  showToast(message, '')
+}
+
+export function startColorPick(): void {
+  startPick('Click an element to see its colors · Esc to stop', fillColors)
 }
 
 export function stopColorPick(): void {

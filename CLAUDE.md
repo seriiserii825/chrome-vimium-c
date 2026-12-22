@@ -102,6 +102,8 @@ Escape calls `unhoverLast()` which reverses both.
 
 **Color pick** (`colorpick.ts`) — `Scp` (or the `Pick` button in the `Sco` panel) starts a pick mode: the element under the mouse is outlined, a click shows a tooltip with its colors (`elementColors` from `colorlist.ts`, plus the nearest ancestor's background when it has none) and a Copy button for each. The page doesn't get the clicks; the mode stays on until Escape / `q`.
 
+**Text styles** (`textstyles.ts`) — `Scf` uses the same pick mode as `Scp` (`startPick` in `colorpick.ts`): a click copies the element's computed `font-family` (full stack), `font-size`, `font-weight`, `font-style`, `line-height`, `letter-spacing`, `text-transform` and `color` (hex) as one block of CSS and shows it in the tooltip. Everything except family, size and color is left out when it has the default value (`normal` / 400 / `none`).
+
 **Class names** (`classnames.ts`) — `Scl` toggles a badge at the top-left of every visible element that has classes matching one-word / kebab-case / BEM (`block__elem--mod`; other classes and `bs-*` ignored, max 1500 elements). Elements sharing the same corner are merged into one badge (one line each, outer first), badges are nudged down so they don't overlap. Colors: block blue, `__elem` green, `--mod` yellow. Hovering a line outlines the element and shows a tooltip (tag, id, all classes, size); click copies its classes. Escape / `q` / `Scl` closes.
 
 **Link hrefs** (`linkhrefs.ts`) — `Su` toggles a badge with the raw `href` attribute at the top-left of every visible `a[href]` / `area[href]` (max 1500), reusing the `Scl` badge styles and `resolveOverlaps`. Colors: same-host green, external blue, `#anchor` yellow, other schemes (mailto/tel/js) purple. Hover outlines the link and shows a tooltip (resolved URL, text, rel, target); click copies the resolved URL. Escape / `q` / `Su` closes. `Sl` (hint mode `sl`) shows the same details for one picked link: a popup with its full resolved URL that follows the link while scrolling; click copies the URL, Escape / `q` closes.
@@ -168,7 +170,8 @@ Escape calls `unhoverLast()` which reverses both.
 | `seorel.ts` | Links-with-rel / target=_blank panels (`Srl`, `Stl`) |
 | `fontlist.ts` | Fonts used on the page panel (`Sfnt`) |
 | `colorlist.ts` | Used / not used colors panel (`Sco`) |
-| `colorpick.ts` | Click an element to see and copy its colors (`Scp`) |
+| `colorpick.ts` | Click an element to see and copy its colors (`Scp`); shared pick mode `startPick` |
+| `textstyles.ts` | Click an element to copy its text styles as CSS (`Scf`) |
 | `cf7ids.ts` | Form id badges in the Contact Form 7 list (`Sfi`) |
 | `classnames.ts` | Class-name badges on page blocks (`Scl`) |
 | `linkhrefs.ts` | Link href badges near every `<a>` (`Su`), full URL of one link by hint (`Sl`) |
