@@ -66,6 +66,7 @@ pfp,fillFieldsProva,Fill all page fields with "prova" (email / tel get valid val
 Io,openImage,Open image,image
 Ic,copyImage,Copy image to clipboard,image
 Id,downloadImage,Download image,image
+Ifd,downloadFavicon,Download site favicon,image
 Ii,imageInfo,Show image info popup,image
 Ia,imageList,List all images with info,image
 Ip,copyImagePath,Copy image path,image

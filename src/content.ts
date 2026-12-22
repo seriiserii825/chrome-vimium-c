@@ -32,6 +32,7 @@ import { showSeoInfo, hideSeoInfo, isSeoInfoVisible } from "./seoinfo";
 import { showSeoHeadings, hideSeoHeadings, isSeoHeadingsVisible } from "./seoheadings";
 import { showSeoRelLinks, showSeoBlankLinks, hideSeoRelLinks, isSeoRelLinksVisible } from "./seorel";
 import { showFontList, hideFontList, isFontListVisible } from "./fontlist";
+import { downloadFavicon } from "./favicon";
 import { getMainMenuUrls } from "./mainmenu";
 import { showClassNames, hideClassNames, isClassNamesVisible } from "./classnames";
 import { showCf7Ids, hideCf7Ids, isCf7IdsVisible } from "./cf7ids";
@@ -174,6 +175,7 @@ type Action =
   | "yankUrlPath"
   | "yankUrlDomain"
   | "downloadImage"
+  | "downloadFavicon"
   | "copyImage"
   | "copySvg"
   | "scrollBlock"
@@ -535,6 +537,7 @@ const actions: Record<Action, () => unknown> = {
     showHelp([...mappings, ...projectsMappings]);
   },
   downloadImage: () => { session = beginHints("di"); },
+  downloadFavicon: () => { downloadFavicon(); },
   copyImage:     () => { session = beginHints("ci"); },
   copySvg:       () => { session = beginHints("cs"); },
   scrollBlock:   () => { session = beginHints("sb"); if (!session) showToast("No scrollable blocks", ""); },
@@ -833,7 +836,7 @@ function clearCount(): void {
 const topFrameActions = new Set<Action>([
   "showProjects", "saveProject", "showHelp", "showHistory", "goToTab",
   "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "editUrlCurrentTab", "editUrlNewTab", "openRootUrlNewTab",
-  "showWpCache", "showWpSmtp", "installWpSecurity", "updateSites", "closeUpdateSites", "menuScreenshots", "menuScreenshotsMobile",
+  "showWpCache", "showWpSmtp", "installWpSecurity", "updateSites", "closeUpdateSites", "menuScreenshots", "menuScreenshotsMobile", "downloadFavicon",
 ]);
 
 function formatVideoTime(t: number): string {

@@ -61,6 +61,7 @@ Hint modes (hotkeys are from `maps.csv` — check there for the authoritative li
 - `Tc` / `Tmc` — copy table column / multiple table columns
 - `A-h` — hover element: activates CSS `:hover` via stylesheet rewriting + dispatches JS mouse events up ancestor chain
 - `Id` — download image via `chrome.downloads`
+- `Ifd` — not a hint mode: `favicon.ts` collects favicon URLs (largest `<link rel="icon">` first, SVG wins; then `/favicon.ico`, then apple-touch-icon), background `downloadFavicon` downloads the first one that really is an image as `<host>-favicon.<ext>`
 - `Ic` — copy image to clipboard as PNG blob (canvas approach for cross-origin, when `navigator.clipboard.write` is available); falls back to `execCommand('copy')` via a `Range` selection on the `<img>` element on HTTP pages or when the canvas/CORS path fails
 - `Io` — open image src in new tab
 - `Sc` — copy SVG code to clipboard; only top-level `<svg>` elements get hints (nested SVGs excluded)
@@ -168,6 +169,7 @@ Escape calls `unhoverLast()` which reverses both.
 | `screenshot.ts` | Full-page screenshot stitching (`Spo`, `Spa`; runs in background) |
 | `mainmenu.ts` | Page URLs from the site's main menu (for `Spa`) |
 | `imageinfo.ts` | Image info popup (dimensions, size, type) |
+| `favicon.ts` | Download the site favicon (`Ifd`) |
 | `imagelist.ts` | All-images panel (`Ia`) |
 | `blocksize.ts` | Block size popup (`bs`) |
 | `cookieconfirm.ts` | Delete-cookies confirmation dialog |

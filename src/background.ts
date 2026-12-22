@@ -9,7 +9,7 @@ import { captureFullPage, capturePages } from "./screenshot";
   chrome.tabs.reload(tab.id);
 })();
 
-chrome.runtime.onMessage.addListener((msg: { type: string; url?: string; urls?: string[]; activeIndex?: number; mode?: string; currentTabId?: number; targetWindowId?: number; ratio?: number; tabId?: number; quality?: string; message?: string; since?: string; action?: string; left?: boolean; payload?: Record<string, unknown> }, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((msg: { type: string; url?: string; urls?: string[]; name?: string; activeIndex?: number; mode?: string; currentTabId?: number; targetWindowId?: number; ratio?: number; tabId?: number; quality?: string; message?: string; since?: string; action?: string; left?: boolean; payload?: Record<string, unknown> }, _sender, sendResponse) => {
   const type = msg.type;
 
   // An overlay action pressed inside an iframe: run it in the tab's top frame instead.
@@ -319,6 +319,36 @@ chrome.runtime.onMessage.addListener((msg: { type: string; url?: string; urls?: 
   if (type === "downloadImage" && msg.url) {
     chrome.downloads.download({ url: msg.url });
     return;
+  }
+
+  // `Ifd`: first candidate that answers with an image (many sites serve an HTML 404 page).
+  if (type === "downloadFavicon" && msg.urls) {
+    const EXTENSIONS: Record<string, string> = {
+      "image/svg+xml": "svg", "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp",
+      "image/avif": "avif", "image/x-icon": "ico", "image/vnd.microsoft.icon": "ico",
+    };
+    (async () => {
+      for (const url of msg.urls!) {
+        let ext: string;
+        try {
+          const res = await fetch(url);
+          const mime = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+          const urlExt = url.startsWith("data:") ? "" : new URL(url).pathname.match(/\.(svg|png|jpe?g|gif|webp|avif|ico)$/i)?.[1].toLowerCase() ?? "";
+          const size = (await res.blob()).size;
+          // Some servers send .ico with a generic type: trust the extension unless it is a text page.
+          ext = EXTENSIONS[mime] ?? (mime.startsWith("text/") ? "" : urlExt);
+          if (!res.ok || !size || !ext) continue;
+        } catch {
+          continue;
+        }
+        const filename = `${msg.name ?? "favicon"}.${ext}`;
+        await chrome.downloads.download({ url, filename });
+        sendResponse({ filename });
+        return;
+      }
+      sendResponse({ error: "not found" });
+    })().catch((e: unknown) => sendResponse({ error: e instanceof Error ? e.message : String(e) }));
+    return true;
   }
 
   if (type === "openTab" && msg.url) {
