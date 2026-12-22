@@ -110,7 +110,7 @@ function sortNum(values: Set<string>): string[] {
   return [...values].sort((a, b) => parseFloat(a) - parseFloat(b))
 }
 
-function flashAll(els: HTMLElement[]): void {
+export function flashAll(els: (HTMLElement | SVGElement)[]): void {
   const prev = els.map((el) => [el.style.outline, el.style.outlineOffset] as const)
   for (const el of els) {
     el.style.outline = '2px solid #f9e2af'

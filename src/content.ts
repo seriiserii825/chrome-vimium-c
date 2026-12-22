@@ -10,6 +10,7 @@ import "./seoinfo.css";
 import "./seoheadings.css";
 import "./seorel.css";
 import "./fontlist.css";
+import "./colorlist.css";
 import "./classnames.css";
 import "./cf7ids.css";
 import "./linkhrefs.css";
@@ -32,6 +33,8 @@ import { showSeoInfo, hideSeoInfo, isSeoInfoVisible } from "./seoinfo";
 import { showSeoHeadings, hideSeoHeadings, isSeoHeadingsVisible } from "./seoheadings";
 import { showSeoRelLinks, showSeoBlankLinks, hideSeoRelLinks, isSeoRelLinksVisible } from "./seorel";
 import { showFontList, hideFontList, isFontListVisible } from "./fontlist";
+import { showColorList, isColorListVisible } from "./colorlist";
+import { startColorPick, stopColorPick, isColorPickActive } from "./colorpick";
 import { downloadFavicon } from "./favicon";
 import { getMainMenuUrls } from "./mainmenu";
 import { showClassNames, hideClassNames, isClassNamesVisible } from "./classnames";
@@ -196,6 +199,8 @@ type Action =
   | "showSeoHeadings"
   | "showSeoRelLinks"
   | "showFonts"
+  | "showColors"
+  | "pickColor"
   | "showClassNames"
   | "showLinkHref"
   | "showLinkHrefs"
@@ -715,6 +720,8 @@ const actions: Record<Action, () => unknown> = {
   showSeoHeadings: () => { showSeoHeadings(); },
   showSeoRelLinks: () => { showSeoRelLinks(); },
   showFonts: () => { showFontList(); },
+  showColors: () => { showColorList(startColorPick); },
+  pickColor: () => { startColorPick(); },
   showClassNames: () => { showClassNames(); },
   showCf7Ids: () => { showCf7Ids(); },
   showLinkHref:  () => { hideLinkHrefs(); session = beginHints("sl"); if (!session) showToast("No links", ""); },
@@ -835,7 +842,7 @@ function clearCount(): void {
 // Hints, scrolling, find etc. stay in the frame they were pressed in.
 const topFrameActions = new Set<Action>([
   "showProjects", "saveProject", "showHelp", "showHistory", "goToTab",
-  "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "editUrlCurrentTab", "editUrlNewTab", "openRootUrlNewTab",
+  "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "showColors", "editUrlCurrentTab", "editUrlNewTab", "openRootUrlNewTab",
   "showWpCache", "showWpSmtp", "installWpSecurity", "updateSites", "closeUpdateSites", "menuScreenshots", "menuScreenshotsMobile", "downloadFavicon",
 ]);
 
@@ -996,6 +1003,8 @@ document.addEventListener(
     if (isProjectsVisible()) return;
     // Same for the images panel (Ia): its filter input handles every key
     if (isImageListVisible()) return;
+    // And the colors panel (Sco)
+    if (isColorListVisible()) return;
 
     // Ctrl+[ (как в vim) отменяет labels — Escape может перехватить страница (закрыть popup)
     const ctrlBracket = e.ctrlKey && !e.altKey && !e.metaKey && e.code === 'BracketLeft'
@@ -1079,6 +1088,7 @@ document.addEventListener(
       if (isSeoInfoVisible()) { hideSeoInfo(); e.preventDefault(); return; }
       if (isSeoHeadingsVisible()) { hideSeoHeadings(); e.preventDefault(); return; }
       if (isSeoRelLinksVisible()) { hideSeoRelLinks(); e.preventDefault(); return; }
+      if (isColorPickActive()) { stopColorPick(); e.preventDefault(); return; }
       if (isFontListVisible()) { hideFontList(); e.preventDefault(); return; }
       if (isClassNamesVisible()) { hideClassNames(); e.preventDefault(); return; }
       if (isCf7IdsVisible()) { hideCf7Ids(); e.preventDefault(); return; }
@@ -1104,6 +1114,7 @@ document.addEventListener(
     if (isSeoInfoVisible() && key === "q") { hideSeoInfo(); e.preventDefault(); return; }
     if (isSeoHeadingsVisible() && key === "q") { hideSeoHeadings(); e.preventDefault(); return; }
     if (isSeoRelLinksVisible() && key === "q") { hideSeoRelLinks(); e.preventDefault(); return; }
+    if (isColorPickActive() && key === "q") { stopColorPick(); e.preventDefault(); return; }
     if (isFontListVisible() && key === "q") { hideFontList(); e.preventDefault(); return; }
     if (isClassNamesVisible() && key === "q") { hideClassNames(); e.preventDefault(); return; }
     if (isCf7IdsVisible() && key === "q") { hideCf7Ids(); e.preventDefault(); return; }

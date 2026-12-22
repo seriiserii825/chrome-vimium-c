@@ -146,7 +146,9 @@ if,findInFields,Find text in input/textarea/select (Enter next; Esc jumps to fie
 er,reloadExtension,Reload extension,dev
 bs,blockSize,Show block size (hint),dev
 Sfnt,showFonts,Show fonts used on the page,dev
-Sc,showClassNames,Show class names (BEM / kebab-case) near blocks,dev
+Sco,showColors,Show colors used / not used on the page (search; Enter copies hex),dev
+Scp,pickColor,Pick an element: click shows its colors with copy buttons,dev
+Scl,showClassNames,Show class names (BEM / kebab-case) near blocks,dev
 Sl,showLinkHref,Show full link URL (hint),dev
 Su,showLinkHrefs,Show all link URLs (near every <a>),dev
 Spo,fullScreenshot,Screenshot of one page (full height) → ~/Downloads/<page title>.jpg,dev

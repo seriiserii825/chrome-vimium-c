@@ -179,7 +179,7 @@ function placeInViewport(badges: HTMLElement[]): void {
   })
 }
 
-// Sc-style badges with a hint label on every line (`hci` / `hco`), drawn into the hints container.
+// Scl-style badges with a hint label on every line (`hci` / `hco`), drawn into the hints container.
 export function buildClassHints(
   container: HTMLElement,
   max: number,
