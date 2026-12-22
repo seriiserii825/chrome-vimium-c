@@ -81,7 +81,7 @@ Escape calls `unhoverLast()` which reverses both.
 
 **Scroll** (`scroll.ts`) — physics-based: constant velocity while key held, linear deceleration after keyup via `requestAnimationFrame`. `scrollToTop`/`scrollToBottom` cancel any in-flight animation before calling `window.scrollTo`.
 
-**WhichKey** (`whichkey.ts`) — after typing a prefix key (e.g. `y`, `o`, `v`), a panel appears at the bottom of the screen showing all available continuations. Grouped by next character; shows the description if the key is complete, or a `…` indicator if deeper chords exist. Dismissed on Escape or when the chord resolves.
+**WhichKey** (`whichkey.ts`) — after typing a prefix key (e.g. `y`, `o`, `v`), a panel appears in the center of the screen after 300 ms (`SHOW_DELAY`; chords typed faster never show it), one key per line (two columns when they don't fit the viewport height), showing all available continuations. Grouped by next character; shows the description if the key is complete, or a `…` indicator if deeper chords exist. Dismissed on Escape or when the chord resolves.
 
 **Tab switcher** (`tabswitcher.ts`) — `tg` opens a visual overlay of all tabs in the current window, each labeled with a hint character. Typing a label activates that tab. `tw` (moveTabToWindow) opens a similar overlay for picking which window to move the current tab to — this uses `picker.ts` / `picker.html` rendered in a popup window via `chrome.windows.create`.
 

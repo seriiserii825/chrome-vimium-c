@@ -1,8 +1,30 @@
 type Mapping = { hotkey: string; action: string; description: string }
 
-let panel: HTMLElement | null = null
+// Chords typed faster than this never show the panel
+const SHOW_DELAY = 300
 
+let panel: HTMLElement | null = null
+let showTimer: ReturnType<typeof setTimeout> | null = null
+
+/** Shows the panel after SHOW_DELAY; if it is already open, updates it at once. */
 export function showWhichKey(prefix: string, mappings: Mapping[]): void {
+  cancelTimer()
+  if (panel) {
+    render(prefix, mappings)
+    return
+  }
+  showTimer = setTimeout(() => {
+    showTimer = null
+    render(prefix, mappings)
+  }, SHOW_DELAY)
+}
+
+function cancelTimer(): void {
+  if (showTimer !== null) clearTimeout(showTimer)
+  showTimer = null
+}
+
+function render(prefix: string, mappings: Mapping[]): void {
   const matches = mappings.filter(
     m => !m.hotkey.startsWith('A-') && m.hotkey.startsWith(prefix) && m.hotkey !== prefix
   )
@@ -29,6 +51,7 @@ export function showWhichKey(prefix: string, mappings: Mapping[]): void {
   }
 
   panel.innerHTML = ''
+  panel.classList.remove('bs-whichkey-wide')
 
   const prefixEl = document.createElement('span')
   prefixEl.id = 'bs-whichkey-prefix'
@@ -54,13 +77,18 @@ export function showWhichKey(prefix: string, mappings: Mapping[]): void {
 
     panel.appendChild(item)
   }
+
+  // Too many keys for one column → two columns
+  if (panel.scrollHeight > panel.clientHeight) panel.classList.add('bs-whichkey-wide')
 }
 
 export function hideWhichKey(): void {
+  cancelTimer()
   panel?.remove()
   panel = null
 }
 
+/** Also true while waiting to show, so Escape cancels the chord either way. */
 export function isWhichKeyVisible(): boolean {
-  return panel !== null
+  return panel !== null || showTimer !== null
 }
