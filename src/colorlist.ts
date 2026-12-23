@@ -2,8 +2,8 @@ import { writeText } from './clipboard'
 import { flashAll } from './fontlist'
 import { showErrorToast, showToast } from './toast'
 
-// Sco — panel of the page's colors: used by visible elements first, then the ones that are only
-// declared in the CSS. The input owns the keyboard (content.ts ignores keys while it's open):
+// Sco — panel of the colors used by visible elements, most used first.
+// The input owns the keyboard (content.ts ignores keys while it's open):
 // typing filters, Tab/↓/Ctrl+J next, Shift+Tab/↑/Ctrl+K previous, PgDn/PgUp ±5,
 // Enter copy hex, Shift+Enter show on page, Escape close.
 
@@ -22,27 +22,17 @@ interface ColorUse extends Color {
   elements: Set<StyledElement>
 }
 
-interface UnusedColor extends Color {
-  places: Set<string> // selectors / CSS variables declaring it
-}
-
 interface ColorItem {
   hex: string
-  use: ColorUse | null // null = not used
+  use: ColorUse
   row: HTMLElement
   text: string // lowercase haystack for the filter
-}
-
-interface Group {
-  title: HTMLElement
-  label: string
-  items: ColorItem[]
 }
 
 let backdrop: HTMLElement | null = null
 let input: HTMLInputElement | null = null
 let counter: HTMLElement | null = null
-let groups: Group[] = []
+let items: ColorItem[] = []
 let shown: ColorItem[] = [] // items matching the filter, in display order
 let selected = 0 // index into `shown`
 
@@ -52,7 +42,6 @@ const SVG_SHAPES = 'path, circle, ellipse, rect, line, polyline, polygon, text, 
 const SIDES = ['top', 'right', 'bottom', 'left']
 // Colors inside a longer value (gradient, shadow): rgb(), rgba(), oklch(), color(srgb …) etc.
 const COLOR_FN = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)/gi
-const NOT_COLORS = new Set(['inherit', 'initial', 'unset', 'revert', 'currentcolor', 'transparent'])
 
 let canvasCtx: CanvasRenderingContext2D | null = null
 const parseCache = new Map<string, Color | null>()
@@ -192,70 +181,6 @@ function collectUsed(): ColorUse[] {
   return [...map.values()].sort((a, b) => b.elements.size - a.elements.size)
 }
 
-function colorsInValue(prop: string, raw: string): string[] {
-  const value = raw
-    .replace(/url\([^)]*\)|"[^"]*"|'[^']*'/g, ' ')
-    // Tailwind style: rgb(59 130 246 / var(--tw-bg-opacity)) → the opaque color
-    .replace(/\s*[/,]\s*var\([^()]*\)\s*\)/g, ')')
-    .trim()
-  if (/^[a-z]+$/i.test(value)) {
-    const canBeColor = prop.startsWith('--') || prop.includes('color') || prop === 'fill' || prop === 'stroke'
-    return canBeColor && !NOT_COLORS.has(value.toLowerCase()) ? [value] : []
-  }
-  return [...(value.match(COLOR_FN) ?? []), ...(value.match(/#[\da-f]{3,8}\b/gi) ?? [])]
-}
-
-// Colors declared in the stylesheets that no visible element uses. Cross-origin sheets
-// can't be read: `unreadable` counts them.
-function collectUnused(used: Set<string>): { colors: UnusedColor[]; unreadable: number } {
-  const map = new Map<string, UnusedColor>()
-  let unreadable = 0
-
-  const readStyle = (style: CSSStyleDeclaration, place: string): void => {
-    for (const prop of Array.from(style)) {
-      for (const value of colorsInValue(prop, style.getPropertyValue(prop))) {
-        const color = parseColor(value)
-        if (!color || used.has(color.hex)) continue
-        let entry = map.get(color.hex)
-        if (!entry) {
-          entry = { ...color, places: new Set() }
-          map.set(color.hex, entry)
-        }
-        entry.places.add(prop.startsWith('--') ? prop : place)
-      }
-    }
-  }
-
-  const readSheet = (sheet: CSSStyleSheet): void => {
-    const owner = sheet.ownerNode
-    if (owner instanceof HTMLStyleElement && owner.textContent?.includes('#bs-vimium-toast')) return // our own CSS
-    let rules: CSSRuleList
-    try { rules = sheet.cssRules } catch { unreadable++; return }
-    readRules(rules, '')
-  }
-
-  const readRules = (rules: CSSRuleList, parent: string): void => {
-    for (const rule of Array.from(rules)) {
-      if (rule instanceof CSSImportRule) {
-        if (rule.styleSheet) readSheet(rule.styleSheet)
-        continue
-      }
-      let place = parent
-      if (rule instanceof CSSStyleRule) place = rule.selectorText
-      else if (rule instanceof CSSKeyframesRule) place = `@keyframes ${rule.name}`
-      if (rule instanceof CSSStyleRule || rule instanceof CSSKeyframeRule) readStyle(rule.style, place)
-      // @media, @supports, @layer, @keyframes and nested rules
-      const inner = (rule as Partial<CSSGroupingRule>).cssRules
-      if (inner?.length) readRules(inner, place)
-    }
-  }
-
-  for (const sheet of [...Array.from(document.styleSheets), ...Array.from(document.adoptedStyleSheets ?? [])]) {
-    readSheet(sheet)
-  }
-  return { colors: [...map.values()].sort((a, b) => b.places.size - a.places.size), unreadable }
-}
-
 function highlight(use: ColorUse): void {
   // outline has no effect on shapes inside an <svg>: mark the whole icon
   const targets = [...new Set([...use.elements].map((el) =>
@@ -271,7 +196,6 @@ function copyHex(hex: string): void {
 }
 
 function showOnPage(item: ColorItem): void {
-  if (!item.use) { showToast('Not used by visible elements', ''); return }
   hideColorList()
   highlight(item.use)
 }
@@ -283,21 +207,22 @@ function addSpan(parent: HTMLElement, cls: string, text: string): void {
   parent.appendChild(span)
 }
 
-function buildRow(color: Color, use: ColorUse | null, details: string, search: string): ColorItem {
+function buildRow(use: ColorUse): ColorItem {
+  const details = ROLES.filter((r) => use.roles.has(r)).map((r) => `${r} ${use.roles.get(r)}`).join(' · ')
   const row = document.createElement('div')
   row.className = 'bs-colors-row'
 
   const swatch = document.createElement('span')
   swatch.className = 'bs-colors-swatch'
   const paint = document.createElement('span')
-  paint.style.background = color.css
+  paint.style.background = use.css
   swatch.appendChild(paint)
 
   const info = document.createElement('div')
   info.className = 'bs-colors-info'
   const top = document.createElement('div')
-  addSpan(top, 'bs-colors-hex', color.hex)
-  addSpan(top, 'bs-colors-css', color.css)
+  addSpan(top, 'bs-colors-hex', use.hex)
+  addSpan(top, 'bs-colors-css', use.css)
   const where = document.createElement('div')
   where.className = 'bs-colors-roles'
   where.textContent = details
@@ -306,23 +231,21 @@ function buildRow(color: Color, use: ColorUse | null, details: string, search: s
   row.append(swatch, info)
 
   const item: ColorItem = {
-    hex: color.hex,
+    hex: use.hex,
     use,
     row,
-    text: `${color.hex} ${color.css} ${search}`.toLowerCase(),
+    text: `${use.hex} ${use.css} ${details}`.toLowerCase(),
   }
 
-  if (use) {
-    const show = document.createElement('button')
-    show.className = 'bs-colors-show'
-    show.textContent = `${use.elements.size} el`
-    show.title = 'Scroll to first use and highlight all'
-    show.addEventListener('click', (e) => {
-      e.stopPropagation()
-      showOnPage(item)
-    })
-    row.appendChild(show)
-  }
+  const show = document.createElement('button')
+  show.className = 'bs-colors-show'
+  show.textContent = `${use.elements.size} el`
+  show.title = 'Scroll to first use and highlight all'
+  show.addEventListener('click', (e) => {
+    e.stopPropagation()
+    showOnPage(item)
+  })
+  row.appendChild(show)
 
   row.addEventListener('click', () => copyHex(item.hex))
   row.addEventListener('mousemove', () => {
@@ -332,31 +255,16 @@ function buildRow(color: Color, use: ColorUse | null, details: string, search: s
   return item
 }
 
-function addGroup(body: HTMLElement, label: string, items: ColorItem[]): void {
-  const title = document.createElement('div')
-  title.className = 'bs-colors-section'
-  body.append(title, ...items.map((it) => it.row))
-  groups.push({ title, label, items })
-}
-
 // Every space-separated term must appear somewhere in the row.
 function applyFilter(): void {
   const terms = (input?.value ?? '').toLowerCase().split(/\s+/).filter(Boolean)
   shown = []
-  let total = 0
-  for (const group of groups) {
-    const before = shown.length
-    for (const it of group.items) {
-      const match = terms.every((t) => it.text.includes(t))
-      it.row.style.display = match ? '' : 'none'
-      if (match) shown.push(it)
-    }
-    const count = shown.length - before
-    group.title.textContent = `${group.label} (${count})`
-    group.title.style.display = count ? '' : 'none'
-    total += group.items.length
+  for (const it of items) {
+    const match = terms.every((t) => it.text.includes(t))
+    it.row.style.display = match ? '' : 'none'
+    if (match) shown.push(it)
   }
-  if (counter) counter.textContent = `${shown.length}/${total}`
+  if (counter) counter.textContent = `${shown.length}/${items.length}`
   select(0, true)
 }
 
@@ -368,8 +276,7 @@ function select(index: number, scroll: boolean): void {
   const { row } = shown[selected]
   row.classList.add('bs-colors-selected')
   if (!scroll) return
-  if (selected === 0) row.parentElement?.scrollTo(0, 0) // keep the group title in view
-  else row.scrollIntoView({ block: 'nearest' })
+  row.scrollIntoView({ block: 'nearest' })
 }
 
 // Tab/arrows wrap around; page jumps clamp.
@@ -403,8 +310,7 @@ function onKeydown(e: KeyboardEvent): void {
 export function showColorList(onPick: () => void): void {
   if (backdrop) return
 
-  const used = collectUsed()
-  const unused = collectUnused(new Set(used.map((c) => c.hex)))
+  items = collectUsed().map(buildRow)
 
   backdrop = document.createElement('div')
   backdrop.id = 'bs-colors-backdrop'
@@ -421,7 +327,7 @@ export function showColorList(onPick: () => void): void {
   input.type = 'text'
   input.spellcheck = false
   input.autocomplete = 'off'
-  input.placeholder = 'Search hex, rgb, text, border, .selector, --variable…'
+  input.placeholder = 'Search hex, rgb, text, background, border…'
   input.addEventListener('input', applyFilter)
   input.addEventListener('keydown', onKeydown)
   counter = document.createElement('span')
@@ -443,21 +349,7 @@ export function showColorList(onPick: () => void): void {
 
   const body = document.createElement('div')
   body.id = 'bs-colors-body'
-  addGroup(body, 'Used', used.map((c) => {
-    const roles = ROLES.filter((r) => c.roles.has(r)).map((r) => `${r} ${c.roles.get(r)}`).join(' · ')
-    return buildRow(c, c, roles, roles)
-  }))
-  addGroup(body, 'Not used — only in CSS', unused.colors.map((c) => {
-    const places = [...c.places]
-    const more = places.length > 3 ? ` (+${places.length - 3} more)` : ''
-    return buildRow(c, null, places.slice(0, 3).join(' · ') + more, places.join(' '))
-  }))
-  if (unused.unreadable) {
-    const note = document.createElement('div')
-    note.className = 'bs-colors-empty'
-    note.textContent = `Stylesheets from other domains that can't be read: ${unused.unreadable}. Their unused colors are not listed.`
-    body.appendChild(note)
-  }
+  body.append(...items.map((it) => it.row))
 
   const footer = document.createElement('div')
   footer.id = 'bs-colors-footer'
@@ -482,7 +374,7 @@ export function hideColorList(): void {
   backdrop = null
   input = null
   counter = null
-  groups = []
+  items = []
   shown = []
   selected = 0
 }

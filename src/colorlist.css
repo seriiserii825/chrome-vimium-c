@@ -53,12 +53,6 @@
   padding: 6px 0;
 }
 
-.bs-colors-empty {
-  padding: 16px 20px;
-  font-size: 13px;
-  color: #6c7086;
-}
-
 .bs-colors-row {
   display: flex;
   align-items: center;
@@ -70,13 +64,6 @@
 
 .bs-colors-selected {
   background: #313244;
-}
-
-.bs-colors-section {
-  padding: 12px 20px 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #cba6f7;
 }
 
 #bs-colors-input {
