@@ -1,0 +1,22 @@
+#bs-sync-badge {
+  all: initial;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483646;
+  box-sizing: border-box;
+  padding: 7px 12px;
+  background: #1e1e2e;
+  color: #a6e3a1;
+  border: 1px solid #a6e3a1;
+  border-radius: 999px;
+  font: 12px/1.3 monospace;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+#bs-sync-badge:hover {
+  color: #f38ba8;
+  border-color: #f38ba8;
+}

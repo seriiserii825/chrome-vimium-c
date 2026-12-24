@@ -144,7 +144,7 @@ function dispatchMouse(el: HTMLElement, type: string, x: number, y: number, bubb
 
 // Full pointer/mouse sequence like a real click: some sites only listen to
 // mousedown/pointerdown (e.g. burger menus), which a bare el.click() never fires.
-function simulateClick(el: HTMLElement): void {
+export function simulateClick(el: HTMLElement, preventScroll = false): void {
   const r = el.getBoundingClientRect()
   const init = {
     bubbles: true, cancelable: true, composed: true, view: window,
@@ -155,10 +155,21 @@ function simulateClick(el: HTMLElement): void {
   el.dispatchEvent(new MouseEvent('mouseover', init))
   el.dispatchEvent(new PointerEvent('pointerdown', { ...pointer, buttons: 1 }))
   el.dispatchEvent(new MouseEvent('mousedown', { ...init, buttons: 1 }))
-  el.focus()
+  el.focus({ preventScroll })
   el.dispatchEvent(new PointerEvent('pointerup', pointer))
   el.dispatchEvent(new MouseEvent('mouseup', init))
-  el.click()
+  simulatingClick = true
+  try {
+    el.click()
+  } finally {
+    simulatingClick = false
+  }
+}
+
+// Lets the window sync (scrollsync.ts) tell a hint's click from one made by a page script.
+let simulatingClick = false
+export function isSimulatingClick(): boolean {
+  return simulatingClick
 }
 
 function ancestorPath(el: HTMLElement): HTMLElement[] {

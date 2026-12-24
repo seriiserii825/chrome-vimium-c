@@ -20,6 +20,7 @@ import "./choice.css";
 import "./historysearch.css";
 import "./findinpage.css";
 import "./projects.css";
+import "./scrollsync.css";
 import { beginHints, typeHint, endHints, unhoverLast, HintSession } from "./hints";
 import { beginTabSwitch, typeTabSwitch, endTabSwitch, TabSwitchSession, beginWindowPick, typeWindowPick, endWindowPick, WindowPickSession, WindowInfo } from "./tabswitcher";
 import { showHelp, hideHelp, isHelpVisible } from "./help";

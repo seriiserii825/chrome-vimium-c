@@ -76,7 +76,10 @@ Escape calls `unhoverLast()` which reverses both.
 
 **Scroll block** (`Sb`) — hint mode `sb` labels every visible element with vertical overflow (`overflow-y: auto|scroll|overlay` and `scrollHeight > clientHeight`, excluding `html`/`body`). Picking one calls `setScrollTarget` in `scroll.ts`: j/k/J/K/gg/G then scroll that element instead of the window (the element is not focused, so editors like CodeMirror don't capture the keys). Escape (`clearScrollTarget`) switches back to page scrolling; a removed element resets it automatically.
 
-**Scroll sync** (`scrollsync.ts`) — `Ss` opens the `tw` window picker (`onWindowPicked` in content.ts says what the pick does) and pairs the current tab with the active tab of the picked window: both scroll together, in either direction, until `Ss` is pressed again in one of them. Each tab stores only its peer's tab id (sessionStorage `bs-scroll-sync`, so the pair survives reloads and same-site navigation); background `scrollSync` just relays, and a tab rejects messages from anything but its peer. Same page height → same pixel, different → same share of the page. Echo events (150 ms after a synced scroll) are ignored. Window scroll only, not inner blocks (`Sb`).
+**Window sync** (`scrollsync.ts` in the page, `tabsync.ts` in background) — `Ss` opens the `tw` window picker (`onWindowPicked` in content.ts says what the pick does) and pairs the current tab with the active tab of the picked window; scroll, clicks and page changes then go both ways until `Ss` again in one of them, a click on the `⇄ Sync on ×` badge (bottom right of both pages), or one tab closes. Pairs are in `chrome.storage.session` `bs-sync-pairs` by tab id, so they survive navigation to other sites; each top frame asks for its `state` on load.
+- Scroll: same page height → same pixel, different → same share of the page. Echo events (150 ms after a synced scroll) are ignored. Window scroll only, not inner blocks (`Sb`).
+- Clicks: only user clicks (mouse or `simulateClick` from hints), sent as CSS path + text; the other tab clicks only if the text matches too. Checkboxes / radios sync their state. Not repeated: submit buttons (would submit twice), text fields / selects, typing, modifier clicks, clicks inside iframes, plain page links (the URL sync covers those).
+- Pages: background `tabs.onUpdated` waits 250 ms, then sends the other tab to the same URL. Tabs paired on different origins (live / staging) keep their own origin. Skipped: hash-only changes (except `#/` `#!` routers) and URLs with `_wpnonce` (would run the action twice). Redirects of a tab we navigated ourselves are ignored until it finishes loading (`driven`), otherwise the tabs could chase each other.
 
 **Help popup** (`help.ts` / `help.css`) — `?` opens a centered modal listing all hotkeys from `maps.csv` in a 2-column grid. Escape / click backdrop / `×` closes it.
 
@@ -153,7 +156,8 @@ Escape calls `unhoverLast()` which reverses both.
 | `tabswitcher.ts` | Tab/window picker overlays (`tg`, `tw`) |
 | `whichkey.ts` | Prefix key disambiguation panel |
 | `scroll.ts` | Physics scroll |
-| `scrollsync.ts` | Scroll two windows together (`Ss`) |
+| `scrollsync.ts` | Sync scroll / clicks between two windows (`Ss`), page side + badge |
+| `tabsync.ts` | Background side of `Ss`: tab pairs, relay, following to a new page |
 | `projects.ts` | Saved tab sets panel (`tp` / `ts`), port of Quick Tabs Project |
 | `popup.ts` + `popup.html` | Toolbar popup hosting the projects panel (`Alt+P`) |
 | `native/` | Native messaging hosts: Projects + YouTube timecodes backup to git + push, plugin zip reader for `wai`, screenshot saver for `Spo` / `Spa` (`install.sh`) |

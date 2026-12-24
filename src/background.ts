@@ -1,5 +1,6 @@
 import { DISABLED_SITES_KEY, hostOf, getDisabledSites, toggleSite } from "./sites";
 import { captureFullPage, capturePages } from "./screenshot";
+import "./tabsync"; // `Ss`
 
 (async () => {
   const res = await chrome.storage.local.get("reloadedToast");
@@ -16,17 +17,6 @@ chrome.runtime.onMessage.addListener((msg: { type: string; url?: string; urls?: 
   if (type === "runInTopFrame" && msg.action && _sender.tab?.id !== undefined) {
     chrome.tabs.sendMessage(_sender.tab.id, { type: "runAction", action: msg.action }, { frameId: 0 }, (res) => {
       sendResponse({ ok: !chrome.runtime.lastError && !!res?.ok });
-    });
-    return true;
-  }
-
-  // `Ss`: relay between two tabs that scroll together (scrollsync.ts holds the state).
-  // retry: the tab exists but doesn't answer (still loading).
-  if (type === "scrollSync" && msg.tabId !== undefined && _sender.tab?.id !== undefined) {
-    const { tabId } = msg;
-    chrome.tabs.sendMessage(tabId, { type, from: _sender.tab.id, payload: msg.payload }, { frameId: 0 }, (res) => {
-      if (!chrome.runtime.lastError && res) { sendResponse(res); return; }
-      chrome.tabs.get(tabId, () => sendResponse({ ok: false, retry: !chrome.runtime.lastError }));
     });
     return true;
   }

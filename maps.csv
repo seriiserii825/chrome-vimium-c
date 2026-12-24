@@ -6,7 +6,7 @@ K,slowScrollUp,Scroll up slowly,scroll
 gg,scrollToTop,Scroll to top of page,scroll
 G,scrollToBottom,Scroll to bottom of page,scroll
 Sb,scrollBlock,Scroll a block with its own scrollbar (overflow-y: auto/scroll + content taller than block; hint; then j/k/gg/G scroll it; Esc resets),scroll
-Ss,syncScroll,Scroll two windows together: pick the other window (its active tab); again to stop,scroll
+Ss,syncScroll,Sync two windows (scroll + clicks + page changes): pick the other window (its active tab); again to stop,scroll
 ms,saveScrollPos,Save scroll position (shared across URLs of this site),scroll
 mg,goScrollPos,Go to saved scroll position,scroll
 H,historyBack,Go back in history,history
