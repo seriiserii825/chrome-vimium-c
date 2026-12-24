@@ -110,6 +110,7 @@ wnp,uploadWpPlugin,WordPress: upload plugin (form → choose zip),wordpress
 wami,installWpMigrationZip,WordPress: upload all-in-one-wp-migration-7-79.zip from disk (native host) → activate,wordpress
 wmai,installWpZipPlugin,WordPress: upload set-atf-email-mu-plugin.zip from disk (native host) → activate,wordpress
 wmsi,installWpSecurity,WordPress: install wp-security.php from disk into mu-plugins (shows if it is already there; y/n confirm → overwrite),wordpress
+wmas,goAtfEmailSettings,Open ATF Email Gateway settings page,wordpress
 wfv,goFluentSmtp,Open FluentSMTP connections in new tab (left of current),wordpress
 wfd,deleteFluentSmtp,WordPress: deactivate + delete FluentSMTP plugin,wordpress
 wfmi,installFileManager,WordPress: install + activate WP File Manager then open its page,wordpress

@@ -112,6 +112,7 @@ type Action =
   | "makeWpBackup"
   | "copyWpBackupLink"
   | "deleteOldWpBackups"
+  | "goAtfEmailSettings"
   | "goFluentSmtp"
   | "goWpUpdatesPlugins"
   | "deleteFluentSmtp"
@@ -629,6 +630,9 @@ const actions: Record<Action, () => unknown> = {
   goWpAdmin: () => { void goWpPostEdit(); },
   goWpUpdatesPlugins: () => {
     window.location.href = wpAdminUrl(document, window.location.href, "index.php?page=mpsum-update-options&tab=plugins").href;
+  },
+  goAtfEmailSettings: () => {
+    window.location.href = wpAdminUrl(document, window.location.href, "options-general.php?page=atf-email-gateway").href;
   },
   goFluentSmtp: () => {
     const url = wpAdminUrl(document, window.location.href, "options-general.php?page=fluent-mail#/connections").href;
