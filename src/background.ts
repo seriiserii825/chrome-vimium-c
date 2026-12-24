@@ -20,6 +20,17 @@ chrome.runtime.onMessage.addListener((msg: { type: string; url?: string; urls?: 
     return true;
   }
 
+  // `Ss`: relay between two tabs that scroll together (scrollsync.ts holds the state).
+  // retry: the tab exists but doesn't answer (still loading).
+  if (type === "scrollSync" && msg.tabId !== undefined && _sender.tab?.id !== undefined) {
+    const { tabId } = msg;
+    chrome.tabs.sendMessage(tabId, { type, from: _sender.tab.id, payload: msg.payload }, { frameId: 0 }, (res) => {
+      if (!chrome.runtime.lastError && res) { sendResponse(res); return; }
+      chrome.tabs.get(tabId, () => sendResponse({ ok: false, retry: !chrome.runtime.lastError }));
+    });
+    return true;
+  }
+
   // System (OS) notification, e.g. wp after copying WordPress/PHP versions.
   if (type === "notify" && msg.message) {
     chrome.notifications.create({

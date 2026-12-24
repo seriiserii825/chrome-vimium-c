@@ -76,6 +76,8 @@ Escape calls `unhoverLast()` which reverses both.
 
 **Scroll block** (`Sb`) — hint mode `sb` labels every visible element with vertical overflow (`overflow-y: auto|scroll|overlay` and `scrollHeight > clientHeight`, excluding `html`/`body`). Picking one calls `setScrollTarget` in `scroll.ts`: j/k/J/K/gg/G then scroll that element instead of the window (the element is not focused, so editors like CodeMirror don't capture the keys). Escape (`clearScrollTarget`) switches back to page scrolling; a removed element resets it automatically.
 
+**Scroll sync** (`scrollsync.ts`) — `Ss` opens the `tw` window picker (`onWindowPicked` in content.ts says what the pick does) and pairs the current tab with the active tab of the picked window: both scroll together, in either direction, until `Ss` is pressed again in one of them. Each tab stores only its peer's tab id (sessionStorage `bs-scroll-sync`, so the pair survives reloads and same-site navigation); background `scrollSync` just relays, and a tab rejects messages from anything but its peer. Same page height → same pixel, different → same share of the page. Echo events (150 ms after a synced scroll) are ignored. Window scroll only, not inner blocks (`Sb`).
+
 **Help popup** (`help.ts` / `help.css`) — `?` opens a centered modal listing all hotkeys from `maps.csv` in a 2-column grid. Escape / click backdrop / `×` closes it.
 
 **Prompt** (`prompt.ts` / `prompt.css`) — reusable inline input popup. `showPrompt(label, initialValue, onConfirm, options?)`; `options` renders a numbered list under the input (typed number highlights its row, click confirms it), used by `wfe` to list the CF7 forms. Used by `ue` (edit URL → current tab) and `uE` (edit URL → new tab). Enter confirms, Escape cancels.
@@ -151,6 +153,7 @@ Escape calls `unhoverLast()` which reverses both.
 | `tabswitcher.ts` | Tab/window picker overlays (`tg`, `tw`) |
 | `whichkey.ts` | Prefix key disambiguation panel |
 | `scroll.ts` | Physics scroll |
+| `scrollsync.ts` | Scroll two windows together (`Ss`) |
 | `projects.ts` | Saved tab sets panel (`tp` / `ts`), port of Quick Tabs Project |
 | `popup.ts` + `popup.html` | Toolbar popup hosting the projects panel (`Alt+P`) |
 | `native/` | Native messaging hosts: Projects + YouTube timecodes backup to git + push, plugin zip reader for `wai`, screenshot saver for `Spo` / `Spa` (`install.sh`) |

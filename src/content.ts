@@ -21,7 +21,7 @@ import "./historysearch.css";
 import "./findinpage.css";
 import "./projects.css";
 import { beginHints, typeHint, endHints, unhoverLast, HintSession } from "./hints";
-import { beginTabSwitch, typeTabSwitch, endTabSwitch, TabSwitchSession, beginWindowPick, typeWindowPick, endWindowPick, WindowPickSession } from "./tabswitcher";
+import { beginTabSwitch, typeTabSwitch, endTabSwitch, TabSwitchSession, beginWindowPick, typeWindowPick, endWindowPick, WindowPickSession, WindowInfo } from "./tabswitcher";
 import { showHelp, hideHelp, isHelpVisible } from "./help";
 import { showPrompt, hidePrompt, isPromptVisible } from "./prompt";
 import { showWhichKey, hideWhichKey, isWhichKeyVisible } from "./whichkey";
@@ -71,6 +71,7 @@ import { installFileManager, resumeFileManagerInstall, deleteFileManager, resume
 import { writeText, readText } from "./clipboard";
 import { DISABLED_SITES_KEY, hostOf, getDisabledSites, toggleSite } from "./sites";
 import { startScroll, stopScroll, scrollToTop, scrollToBottom, saveScrollPos, goScrollPos, clearScrollTarget } from "./scroll";
+import { initScrollSync, startScrollSync, stopScrollSync } from "./scrollsync";
 import { fillFields, fillFieldsProva } from "./fillfields";
 import { closeUpdateSites, initUpdateSites, markUpdateStep, toggleUpdateSites } from "./updatesites";
 import mappings from "../maps.csv";
@@ -79,6 +80,7 @@ import projectsMappings from "../projects-map.csv";
 let session: HintSession | null = null;
 let tabSession: TabSwitchSession | null = null;
 let winSession: WindowPickSession | null = null;
+let onWindowPicked: (win: WindowInfo) => void = () => {};
 
 type Action =
   | "followLink"
@@ -184,6 +186,7 @@ type Action =
   | "copyImage"
   | "copySvg"
   | "scrollBlock"
+  | "syncScroll"
   | "blockSize"
   | "openImage"
   | "openIncognito"
@@ -667,6 +670,18 @@ const actions: Record<Action, () => unknown> = {
   moveTabToWindow: () => {
     chrome.runtime.sendMessage({ type: "getOtherWindowTabs" }, (res) => {
       if (!res?.windows?.length) return;
+      onWindowPicked = (win) => { chrome.runtime.sendMessage({ type: "moveTabToWindowId", targetWindowId: win.id }); };
+      winSession = beginWindowPick(res.windows);
+    });
+  },
+  syncScroll: () => {
+    if (stopScrollSync()) return;
+    chrome.runtime.sendMessage({ type: "getOtherWindowTabs" }, (res) => {
+      if (!res?.windows?.length) { showToast("No other browser window", ""); return; }
+      onWindowPicked = (win) => {
+        const tab = win.tabs.find((t) => t.active);
+        if (tab) startScrollSync(tab.id);
+      };
       winSession = beginWindowPick(res.windows);
     });
   },
@@ -848,7 +863,7 @@ function clearCount(): void {
 // Panels and overlays open in the top frame: inside an iframe they'd be clipped to it.
 // Hints, scrolling, find etc. stay in the frame they were pressed in.
 const topFrameActions = new Set<Action>([
-  "showProjects", "saveProject", "showHelp", "showHistory", "goToTab",
+  "showProjects", "saveProject", "showHelp", "showHistory", "goToTab", "syncScroll",
   "showSeoInfo", "showSeoHeadings", "showSeoRelLinks", "showSeoBlankLinks", "showFonts", "showColors", "editUrlCurrentTab", "editUrlNewTab", "openRootUrlNewTab",
   "showWpCache", "showWpSmtp", "installWpSecurity", "updateSites", "closeUpdateSites", "menuScreenshots", "menuScreenshotsMobile", "downloadFavicon",
 ]);
@@ -1041,11 +1056,10 @@ document.addEventListener(
       e.stopPropagation();
       const { result, windowId } = typeWindowPick(winSession, key);
       if (result !== "continue") {
+        const picked = winSession.windows.find((w) => w.id === windowId);
         endWindowPick(winSession);
         winSession = null;
-        if (result === "done" && windowId !== undefined) {
-          chrome.runtime.sendMessage({ type: "moveTabToWindowId", targetWindowId: windowId });
-        }
+        if (result === "done" && picked) onWindowPicked(picked);
       }
       return;
     }
@@ -1207,6 +1221,7 @@ chrome.storage.local.get("reloadedToast", (res) => {
   }
 });
 
+initScrollSync();
 initUpdateSites((action) => runAction(action as Action));
 resumeWpMigration();
 resumeFluentSmtpDelete();
